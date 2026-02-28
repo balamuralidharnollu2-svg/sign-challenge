@@ -1,0 +1,1412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASL Fingerspelling — Learn Every Sign</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#07080c; --bg2:#0f1117; --bg3:#171b26;
+  --border:rgba(255,255,255,0.06); --border2:rgba(255,255,255,0.12);
+  --lime:#c6ff4f; --cyan:#00e5ff; --rose:#ff4f8b; --amber:#ffb547; --violet:#b47fff;
+  --text:#e8ecf5; --muted:#4e5670;
+  --thumb:#ff6b6b; --index:#ffd93d; --middle:#6bcb77; --ring:#4ecdc4; --pinky:#c084fc;
+  --wrist:#e8ecf5;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+
+/* NOISE OVERLAY */
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:9999}
+
+/* ── HEADER ── */
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(7,8,12,.94);backdrop-filter:blur(16px);z-index:100}
+.logo{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:800;letter-spacing:-.5px}
+.logo-dot{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime);animation:pdot 2s ease-in-out infinite}
+@keyframes pdot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.6)}}
+.header-right{display:flex;gap:8px;align-items:center}
+.hbtn{font-family:'Space Mono',monospace;font-size:9px;padding:6px 14px;border-radius:7px;border:1px solid var(--border2);background:rgba(255,255,255,.04);color:var(--muted);cursor:pointer;transition:all .2s;letter-spacing:.4px}
+.hbtn:hover{color:var(--text);border-color:rgba(255,255,255,.2)}
+.hbtn.accent{background:rgba(198,255,79,.1);border-color:rgba(198,255,79,.3);color:var(--lime)}
+.hbtn.accent:hover{background:rgba(198,255,79,.18)}
+
+/* ── HERO ── */
+.hero{padding:40px 28px 28px;display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid var(--border)}
+.hero-text h1{font-size:36px;font-weight:800;line-height:1.1;letter-spacing:-1.5px;max-width:480px}
+.hero-text h1 span{color:var(--lime)}
+.hero-text p{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);margin-top:10px;line-height:1.8;letter-spacing:.3px}
+.hero-stats{display:flex;gap:20px;flex-shrink:0}
+.stat{text-align:center}
+.stat-num{font-size:32px;font-weight:800;color:var(--lime);line-height:1;font-family:'Space Mono',monospace}
+.stat-lab{font-family:'Space Mono',monospace;font-size:8px;color:var(--muted);letter-spacing:1.5px;margin-top:3px}
+
+/* ── FILTER BAR ── */
+.filter-bar{display:flex;gap:6px;padding:14px 28px;border-bottom:1px solid var(--border);overflow-x:auto;flex-wrap:wrap}
+.filter-btn{font-family:'Space Mono',monospace;font-size:9px;padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:rgba(255,255,255,.03);color:var(--muted);cursor:pointer;transition:all .2s;white-space:nowrap;letter-spacing:.3px}
+.filter-btn:hover{border-color:rgba(255,255,255,.18);color:var(--text)}
+.filter-btn.active{border-color:rgba(198,255,79,.4);color:var(--lime);background:rgba(198,255,79,.07)}
+
+/* ── MAIN LAYOUT ── */
+#content{display:grid;grid-template-columns:1fr 360px;height:calc(100vh - 160px);min-height:500px}
+
+/* ── ALPHABET GRID ── */
+#grid-panel{padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.group-label{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--muted);padding:0 2px;border-bottom:1px solid var(--border);padding-bottom:6px}
+.letter-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}
+
+/* ── LETTER CARD ── */
+.lcard{
+  background:var(--bg2);border:1.5px solid var(--border);border-radius:12px;
+  padding:10px 6px 8px;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s;
+  text-align:center;position:relative;overflow:hidden;
+}
+.lcard::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(198,255,79,.05),transparent 70%);opacity:0;transition:opacity .3s}
+.lcard:hover{transform:translateY(-3px);border-color:rgba(198,255,79,.25);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.lcard:hover::before{opacity:1}
+.lcard.active{border-color:rgba(198,255,79,.6);background:rgba(198,255,79,.04);box-shadow:0 0 20px rgba(198,255,79,.15)}
+.lcard .cl{font-family:'Space Mono',monospace;font-size:22px;font-weight:700;color:var(--lime);line-height:1}
+.lcard .ch{width:52px;height:52px;margin:6px auto 4px;position:relative;display:block}
+.lcard .ct{font-family:'Space Mono',monospace;font-size:7px;color:var(--muted);letter-spacing:.3px;line-height:1.4;min-height:20px}
+
+/* Difficulty badges */
+.diff{position:absolute;top:5px;right:5px;font-family:'Space Mono',monospace;font-size:6px;padding:2px 5px;border-radius:10px;letter-spacing:.3px}
+.diff.easy{background:rgba(107,203,119,.15);color:var(--middle);border:1px solid rgba(107,203,119,.25)}
+.diff.medium{background:rgba(255,181,71,.1);color:var(--amber);border:1px solid rgba(255,181,71,.2)}
+.diff.hard{background:rgba(255,79,139,.1);color:var(--rose);border:1px solid rgba(255,79,139,.2)}
+
+/* ── DETAIL PANEL ── */
+#detail-panel{border-left:1px solid var(--border);background:var(--bg2);display:flex;flex-direction:column;overflow:hidden}
+
+/* Detail header */
+.dp-header{padding:16px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-shrink:0}
+.dp-big-letter{font-size:64px;font-weight:800;color:var(--lime);font-family:'Space Mono',monospace;line-height:1;text-shadow:0 0 40px rgba(198,255,79,.4)}
+.dp-meta .dp-name{font-size:11px;font-weight:700;font-family:'Space Mono',monospace;letter-spacing:1px;color:var(--text);margin-bottom:3px}
+.dp-meta .dp-diff{font-family:'Space Mono',monospace;font-size:9px}
+.dp-meta .dp-category{font-family:'Space Mono',monospace;font-size:8px;color:var(--muted);margin-top:2px}
+
+/* Main SVG hand display */
+#dp-hand-stage{
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 50% 60%, rgba(198,255,79,.04) 0%, transparent 70%),var(--bg3);
+  border-bottom:1px solid var(--border);position:relative;height:240px;overflow:hidden
+}
+#dp-hand-stage::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(198,255,79,.03),transparent 60%);animation:breathe 4s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.5}50%{opacity:1}}
+#dp-svg-wrap{position:relative;z-index:1;transition:all .4s}
+#dp-svg-wrap.entering{animation:hand-enter .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes hand-enter{from{transform:scale(.6) translateY(30px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+
+/* Motion indicator */
+#motion-badge{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(255,181,71,.12);border:1px solid rgba(255,181,71,.3);color:var(--amber);font-family:'Space Mono',monospace;font-size:8px;padding:3px 10px;border-radius:20px;display:none;letter-spacing:.5px;animation:motion-pulse 1.5s ease-in-out infinite}
+@keyframes motion-pulse{0%,100%{opacity:.6}50%{opacity:1}}
+#motion-badge.show{display:block}
+
+/* Hint zone */
+#dp-body{flex:1;overflow-y:auto;padding:14px 18px;display:flex;flex-direction:column;gap:12px}
+
+/* Finger breakdown */
+.finger-breakdown{display:flex;flex-direction:column;gap:5px}
+.fb-row{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:7px;background:rgba(255,255,255,.025);border:1px solid transparent;transition:all .2s}
+.fb-row.lit{border-color:rgba(255,255,255,.08);background:rgba(255,255,255,.04)}
+.fb-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;box-shadow:0 0 6px currentColor}
+.fb-name{font-family:'Space Mono',monospace;font-size:9px;color:var(--muted);width:46px;flex-shrink:0}
+.fb-track{flex:1;height:5px;background:var(--bg);border-radius:3px;overflow:hidden}
+.fb-fill{height:100%;border-radius:3px;transition:width .5s cubic-bezier(.34,1.56,.64,1)}
+.fb-label{font-family:'Space Mono',monospace;font-size:8px;width:72px;flex-shrink:0;text-align:right}
+
+/* Desc card */
+.desc-card{background:rgba(198,255,79,.03);border:1px solid rgba(198,255,79,.1);border-radius:10px;padding:11px 12px}
+.desc-title{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:1.5px;color:var(--lime);margin-bottom:6px}
+.desc-text{font-family:'Space Mono',monospace;font-size:10px;color:var(--text);line-height:1.75}
+
+/* Tip card */
+.tip-card{background:rgba(0,229,255,.03);border:1px solid rgba(0,229,255,.12);border-radius:10px;padding:10px 12px;display:flex;gap:8px}
+.tip-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+.tip-text{font-family:'Space Mono',monospace;font-size:10px;color:var(--cyan);line-height:1.7}
+
+/* Confusion partners */
+.confusion-row{display:flex;align-items:center;gap:8px}
+.confusion-label{font-family:'Space Mono',monospace;font-size:8px;color:var(--muted);letter-spacing:1px}
+.conf-chip{background:rgba(255,79,139,.07);border:1px solid rgba(255,79,139,.2);color:var(--rose);font-family:'Space Mono',monospace;font-size:10px;padding:2px 9px;border-radius:20px;cursor:pointer;transition:all .2s}
+.conf-chip:hover{background:rgba(255,79,139,.14)}
+
+/* Navigation arrows */
+.dp-nav{display:flex;gap:6px;padding:12px 18px;border-top:1px solid var(--border);flex-shrink:0}
+.dnav-btn{flex:1;padding:9px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--muted);font-family:'Space Mono',monospace;font-size:9px;cursor:pointer;transition:all .2s;letter-spacing:.3px}
+.dnav-btn:hover{color:var(--text);border-color:rgba(255,255,255,.18)}
+.dnav-btn.practice{background:var(--lime);color:var(--bg);border-color:var(--lime);font-weight:700;flex:1.5}
+.dnav-btn.practice:hover{background:#d4ff70}
+
+/* ── PRACTICE OVERLAY ── */
+#practice-overlay{display:none;position:fixed;inset:0;background:rgba(4,5,8,.97);backdrop-filter:blur(20px);z-index:1000;align-items:center;justify-content:center;flex-direction:column;gap:0}
+#practice-overlay.show{display:flex}
+.po-close{position:absolute;top:18px;right:18px;background:rgba(255,255,255,.06);border:1px solid var(--border2);color:var(--muted);font-family:'Space Mono',monospace;font-size:9px;padding:6px 13px;border-radius:6px;cursor:pointer;transition:all .2s}
+.po-close:hover{color:var(--text)}
+.po-letter{font-size:100px;font-weight:800;font-family:'Space Mono',monospace;color:var(--lime);text-shadow:0 0 60px rgba(198,255,79,.4);line-height:1;animation:pop-in .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop-in{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.po-hand{margin:10px 0;transition:all .4s}
+.po-instruction{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:2px;margin-bottom:20px}
+.po-detected{font-size:64px;font-weight:800;font-family:'Space Mono',monospace;color:var(--muted);transition:all .2s;min-height:70px;display:flex;align-items:center;justify-content:center}
+.po-detected.match{color:var(--lime);text-shadow:0 0 40px rgba(198,255,79,.5);animation:match-flash .3s ease-out}
+@keyframes match-flash{0%{transform:scale(1.3)}100%{transform:scale(1)}}
+.po-hold-bar{width:180px;height:6px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;margin:4px 0}
+.po-hold-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--lime));border-radius:3px;width:0%;transition:width .06s linear}
+.po-result{font-family:'Space Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:1px;min-height:16px}
+.po-progress{display:flex;gap:5px;margin-top:16px}
+.pp-dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.1);transition:all .3s}
+.pp-dot.done{background:var(--lime);box-shadow:0 0 8px var(--lime)}
+.pp-dot.cur{background:var(--cyan);box-shadow:0 0 10px var(--cyan);transform:scale(1.3)}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:2px}
+
+/* ── ANIMATIONS ── */
+/* Finger glow pulse for the selected card's highlight */
+@keyframes finger-glow{0%,100%{filter:drop-shadow(0 0 4px currentColor)}50%{filter:drop-shadow(0 0 12px currentColor)}}
+.lcard.active .ch svg{animation:finger-glow 2s ease-in-out infinite}
+
+/* Motion trail for J/Z */
+@keyframes motion-trail{0%{stroke-dashoffset:200;opacity:0}30%{opacity:1}100%{stroke-dashoffset:0;opacity:.8}}
+.motion-path{stroke-dasharray:200;stroke-dashoffset:200;animation:motion-trail 2s ease-in-out infinite}
+
+/* Breathe on detail hand */
+@keyframes hand-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+#dp-svg-wrap.breathe{animation:hand-breathe 3s ease-in-out infinite}
+
+/* Confetti for success */
+@keyframes confetti-pop{0%{transform:translateY(0) scale(1) rotate(0);opacity:1}100%{transform:translateY(-80px) scale(0) rotate(360deg);opacity:0}}
+.confetti-dot{position:absolute;width:8px;height:8px;border-radius:50%;animation:confetti-pop .7s ease-out forwards}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>SignAI
+    <span style="font-size:10px;color:var(--muted);font-weight:400;margin-left:2px">LEARN</span>
+    <!-- Mode badge shown in learn page -->
+    <span id="learn-mode-badge" style="margin-left:10px;font-family:'Space Mono',monospace;font-size:9px;padding:2px 9px;border-radius:12px;background:rgba(0,229,255,.12);border:1px solid rgba(0,229,255,.3);color:#00e5ff;letter-spacing:.5px">ASL</span>
+  </div>
+  <div class="header-right">
+    <button class="hbtn" onclick="setFilter('all',this)" style="border-color:rgba(198,255,79,.2);color:var(--lime)">ALL</button>
+    <button class="hbtn" onclick="setFilter('easy',this)">EASY</button>
+    <button class="hbtn" onclick="setFilter('hard',this)">HARD</button>
+    <button class="hbtn accent" onclick="startPractice()">▶ PRACTICE ALL</button>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-text">
+    <h1>Master <span id="hero-mode-text">ASL</span><br><span>Fingerspelling</span></h1>
+    <p id="hero-sub">EVERY LETTER · ANIMATED HAND DIAGRAMS · CAMERA PRACTICE</p>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">26</div><div class="stat-lab">LETTERS</div></div>
+    <div class="stat"><div class="stat-num" id="stat-motion">6</div><div class="stat-lab">MOTION</div></div>
+    <div class="stat"><div class="stat-num">3</div><div class="stat-lab">LEVELS</div></div>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <button class="filter-btn active" onclick="setFilter('all',this)">ALL LETTERS</button>
+  <button class="filter-btn" onclick="setFilter('easy',this)">😊 EASY (A B C D I L O Y)</button>
+  <button class="filter-btn" onclick="setFilter('medium',this)">🤔 MEDIUM</button>
+  <button class="filter-btn" onclick="setFilter('hard',this)">🔥 HARD (M N T E)</button>
+  <button class="filter-btn" onclick="setFilter('motion',this)">✨ MOTION (J Z)</button>
+  <button class="filter-btn" onclick="setFilter('fist',this)">✊ FIST-BASED</button>
+  <button class="filter-btn" onclick="setFilter('peace',this)">✌️ 2-FINGER</button>
+</div>
+
+<div id="content">
+  <div id="grid-panel">
+    <div class="group-label">COMPLETE ALPHABET</div>
+    <div class="letter-grid" id="letter-grid"></div>
+  </div>
+  <div id="detail-panel">
+    <div class="dp-header">
+      <div class="dp-big-letter" id="dp-letter">A</div>
+      <div class="dp-meta">
+        <div class="dp-name" id="dp-name">LETTER A</div>
+        <div class="dp-diff" id="dp-diff"></div>
+        <div class="dp-category" id="dp-cat"></div>
+      </div>
+    </div>
+    <div id="dp-hand-stage">
+      <div id="dp-svg-wrap"></div>
+      <div id="motion-badge">✦ MOTION SIGN</div>
+    </div>
+    <div id="dp-body">
+      <div class="finger-breakdown" id="finger-breakdown"></div>
+      <div class="desc-card"><div class="desc-title">HOW TO SIGN</div><div class="desc-text" id="dp-desc"></div></div>
+      <div class="tip-card"><div class="tip-icon">💡</div><div class="tip-text" id="dp-tip"></div></div>
+      <div class="confusion-row" id="dp-confusion-row"></div>
+    </div>
+    <div class="dp-nav">
+      <button class="dnav-btn" id="btn-prev" onclick="navLetter(-1)">← PREV</button>
+      <button class="dnav-btn practice" onclick="practiceOne()">PRACTICE THIS</button>
+      <button class="dnav-btn" id="btn-next" onclick="navLetter(1)">NEXT →</button>
+    </div>
+  </div>
+</div>
+
+<!-- PRACTICE OVERLAY -->
+<div id="practice-overlay">
+  <button class="po-close" onclick="closePractice()">✕ CLOSE</button>
+  <div class="po-letter" id="po-letter">A</div>
+  <div class="po-hand" id="po-hand"></div>
+  <div class="po-instruction">SIGN THIS LETTER TO CONTINUE</div>
+  <div class="po-detected" id="po-detected">—</div>
+  <div class="po-hold-bar"><div class="po-hold-fill" id="po-hold-fill"></div></div>
+  <div class="po-result" id="po-result">Show your hand to the camera</div>
+  <div class="po-progress" id="po-progress"></div>
+</div>
+
+<script>
+'use strict';
+
+/* ════════════════════════════════════════════════
+   ASL LETTER DATABASE — full finger data + SVG drawers
+════════════════════════════════════════════════ */
+const LETTERS = {
+
+  A: {
+    diff:'easy', category:'FIST FAMILY',
+    confusion:['S','E','M','N'],
+    desc:'Make a compact fist. Thumb rests firmly against the side of the index finger, knuckle visible. All four fingers curl tightly.',
+    tip:'Unlike S, your thumb presses to the side — not across the front of your fist.',
+    fingers:{thumb:['SIDE',85],index:['CURLED',8],middle:['CURLED',8],ring:['CURLED',8],pinky:['CURLED',8]},
+    motion:false,
+    draw(sz){ return drawFist(sz, {thumb:'side', fingers:[0,0,0,0]}); }
+  },
+
+  B: {
+    diff:'easy', category:'FLAT HAND',
+    confusion:['4','flat hand'],
+    desc:'Hold all four fingers straight up and pressed together. Tuck the thumb tightly across the palm horizontally.',
+    tip:'Fingers must be flat and vertical — not bent or splayed. Keep them pressed together like a wall.',
+    fingers:{thumb:['TUCKED',0],index:['UP',100],middle:['UP',100],ring:['UP',100],pinky:['UP',100]},
+    motion:false,
+    draw(sz){ return drawFlat(sz, {thumbTucked:true, fingers:[1,1,1,1]}); }
+  },
+
+  C: {
+    diff:'easy', category:'CURVED',
+    confusion:['O','G'],
+    desc:'Curve all fingers and thumb into a large C shape, like gripping a can or a cup.',
+    tip:'Imagine holding a tennis ball — that half-open curve is the C. Not too tight, not too open.',
+    fingers:{thumb:['CURVED',55],index:['CURVED',55],middle:['CURVED',55],ring:['CURVED',55],pinky:['CURVED',55]},
+    motion:false,
+    draw(sz){ return drawC(sz); }
+  },
+
+  D: {
+    diff:'medium', category:'CIRCLE+POINT',
+    confusion:['G','1'],
+    desc:'Point index finger straight up. Touch the thumb tip to the curved tips of middle, ring and pinky fingers forming a circle.',
+    tip:'The loop formed by your thumb and other three fingers creates the round part of the letter D.',
+    fingers:{thumb:['PINCH',40],index:['UP',100],middle:['TOUCHED',30],ring:['TOUCHED',30],pinky:['TOUCHED',30]},
+    motion:false,
+    draw(sz){ return drawD(sz); }
+  },
+
+  E: {
+    diff:'hard', category:'FIST FAMILY',
+    confusion:['A','S','N'],
+    desc:'Hook all four fingers downward so the tips touch the top of the palm. Tuck thumb under the bent fingers.',
+    tip:'All fingertips point toward the palm — more of a "claw" shape than a true fist. Thumb hides underneath.',
+    fingers:{thumb:['UNDER',10],index:['HOOKED',15],middle:['HOOKED',15],ring:['HOOKED',15],pinky:['HOOKED',15]},
+    motion:false,
+    draw(sz){ return drawE(sz); }
+  },
+
+  F: {
+    diff:'medium', category:'OK + EXTENDED',
+    confusion:['OK sign','9'],
+    desc:'Touch index finger tip to thumb tip forming a small circle (like OK). Extend the remaining three fingers straight up.',
+    tip:'The three extended fingers (middle, ring, pinky) should be completely straight and together.',
+    fingers:{thumb:['PINCH',45],index:['PINCH',45],middle:['UP',100],ring:['UP',100],pinky:['UP',100]},
+    motion:false,
+    draw(sz){ return drawF(sz); }
+  },
+
+  G: {
+    diff:'medium', category:'POINTING',
+    confusion:['D','H','1-sideways'],
+    desc:'Point index finger sideways (horizontally). Thumb extends parallel to index. Hand turned sideways.',
+    tip:'Rotate your wrist so the index points to the side, not up. Thumb lies flat alongside.',
+    fingers:{thumb:['PARALLEL',70],index:['SIDE',70],middle:['CURLED',10],ring:['CURLED',10],pinky:['CURLED',10]},
+    motion:false,
+    draw(sz){ return drawG(sz); }
+  },
+
+  H: {
+    diff:'medium', category:'POINTING',
+    confusion:['G','U','K'],
+    desc:'Extend index and middle fingers together pointing horizontally to the side. Thumb and ring/pinky closed.',
+    tip:'Like G but two fingers point sideways. Keep them pressed together and perfectly horizontal.',
+    fingers:{thumb:['SIDE',50],index:['SIDE',70],middle:['SIDE',70],ring:['CURLED',10],pinky:['CURLED',10]},
+    motion:false,
+    draw(sz){ return drawH(sz); }
+  },
+
+  I: {
+    diff:'easy', category:'SINGLE FINGER',
+    confusion:['Y','pinky'],
+    desc:'Raise only the pinky finger straight up. Curl all other fingers into a fist. Thumb rests on the side.',
+    tip:'Just the pinky! Make sure it is perfectly vertical. The simplest finger-letter.',
+    fingers:{thumb:['SIDE',60],index:['CURLED',8],middle:['CURLED',8],ring:['CURLED',8],pinky:['UP',100]},
+    motion:false,
+    draw(sz){ return drawI(sz); }
+  },
+
+  J: {
+    diff:'medium', category:'MOTION',
+    confusion:['I'],
+    desc:'Start as I (pinky up). Then draw the letter J in the air: move your pinky downward, curve left, then hook inward.',
+    tip:'J is the only curved-path motion in the alphabet. Practice the J hook slowly first.',
+    fingers:{thumb:['SIDE',60],index:['CURLED',8],middle:['CURLED',8],ring:['CURLED',8],pinky:['UP',100]},
+    motion:true,
+    draw(sz){ return drawJ(sz); }
+  },
+
+  K: {
+    diff:'hard', category:'V + THUMB',
+    confusion:['V','U','P'],
+    desc:'Raise index and middle fingers. Place thumb between them, touching the middle finger. Ring and pinky curl down.',
+    tip:'The thumb between the two fingers is what makes K. Without the thumb contact, it becomes V.',
+    fingers:{thumb:['BETWEEN',55],index:['UP',100],middle:['UP',100],ring:['CURLED',10],pinky:['CURLED',10]},
+    motion:false,
+    draw(sz){ return drawK(sz); }
+  },
+
+  L: {
+    diff:'easy', category:'L-SHAPE',
+    confusion:['D-inverted'],
+    desc:'Index finger points straight up. Thumb extends horizontally to the side. Together they form the letter L.',
+    tip:'The clearest visual representation of any letter — looks exactly like capital L.',
+    fingers:{thumb:['SIDE',90],index:['UP',100],middle:['CURLED',10],ring:['CURLED',10],pinky:['CURLED',10]},
+    motion:false,
+    draw(sz){ return drawL(sz); }
+  },
+
+  M: {
+    diff:'hard', category:'FIST FAMILY',
+    confusion:['N','A','S','E'],
+    desc:'Tuck the thumb under. Fold index, middle and ring fingers over the thumb. Pinky curls naturally alongside.',
+    tip:'Three fingers covering the thumb = M (three humps). Count them to remember: 1-2-3 = M.',
+    fingers:{thumb:['UNDER',10],index:['OVER',12],middle:['OVER',12],ring:['OVER',12],pinky:['CURLED',15]},
+    motion:false,
+    draw(sz){ return drawM(sz); }
+  },
+
+  N: {
+    diff:'hard', category:'FIST FAMILY',
+    confusion:['M','A','T'],
+    desc:'Tuck thumb under index and middle fingers. Fold index and middle over the thumb. Ring and pinky curl naturally.',
+    tip:'Two fingers over thumb = N (two humps). Looks like M but with one less finger over.',
+    fingers:{thumb:['UNDER',10],index:['OVER',12],middle:['OVER',12],ring:['CURLED',15],pinky:['CURLED',15]},
+    motion:false,
+    draw(sz){ return drawN(sz); }
+  },
+
+  O: {
+    diff:'easy', category:'CIRCLE',
+    confusion:['C','0'],
+    desc:'Bring all five fingertips together to meet the thumb, forming a perfect circle or oval.',
+    tip:'All five tips touching the thumb tip. Keep the round O shape — not squished flat.',
+    fingers:{thumb:['CIRCLE',50],index:['CIRCLE',50],middle:['CIRCLE',50],ring:['CIRCLE',50],pinky:['CIRCLE',50]},
+    motion:false,
+    draw(sz){ return drawO(sz); }
+  },
+
+  P: {
+    diff:'medium', category:'V + THUMB ROTATED',
+    confusion:['K','F','G'],
+    desc:'Like K but rotate the hand downward from the wrist so the index finger points toward the floor.',
+    tip:'P is K tipped downward. The thumb still touches middle finger — same shape, different orientation.',
+    fingers:{thumb:['BETWEEN',55],index:['DOWN',20],middle:['DOWN',20],ring:['CURLED',10],pinky:['CURLED',10]},
+    motion:false,
+    draw(sz){ return drawP(sz); }
+  },
+
+  Q: {
+    diff:'medium', category:'G ROTATED',
+    confusion:['G','P'],
+    desc:'Like G (index+thumb pointing) but rotate wrist so both fingers point downward.',
+    tip:'Q is G pointing down. Imagine writing a lowercase q — the circle on top, tail pointing down.',
+    fingers:{thumb:['DOWN',30],index:['DOWN',30],middle:['CURLED',10],ring:['CURLED',10],pinky:['CURLED',10]},
+    motion:false,
+    draw(sz){ return drawQ(sz); }
+  },
+
+  R: {
+    diff:'medium', category:'CROSSED',
+    confusion:['U','K','V'],
+    desc:'Cross your index finger over your middle finger with both pointing up. Other fingers curled.',
+    tip:'Crossing fingers = R for "wishing you good luck." The cross is the key visual difference from U.',
+    fingers:{thumb:['SIDE',50],index:['CROSSED',90],middle:['UP',85],ring:['CURLED',10],pinky:['CURLED',10]},
+    motion:false,
+    draw(sz){ return drawR(sz); }
+  },
+
+  S: {
+    diff:'medium', category:'FIST FAMILY',
+    confusion:['A','E','M'],
+    desc:'Make a fist with the thumb placed across the front of all four curled fingers.',
+    tip:'Unlike A (thumb to side), S has the thumb flat across the knuckles in front. Thumb over, not beside.',
+    fingers:{thumb:['FRONT',50],index:['CURLED',12],middle:['CURLED',12],ring:['CURLED',12],pinky:['CURLED',12]},
+    motion:false,
+    draw(sz){ return drawS(sz); }
+  },
+
+  T: {
+    diff:'hard', category:'FIST FAMILY',
+    confusion:['A','N','S','D'],
+    desc:'Make a fist. Tuck the thumb between the index and middle fingers so the thumb tip peeks out.',
+    tip:'The thumb peeking between index and middle is T. It looks like the letter T with the cross bar between fingers.',
+    fingers:{thumb:['BETWEEN-IM',55],index:['CURLED',12],middle:['CURLED',12],ring:['CURLED',12],pinky:['CURLED',12]},
+    motion:false,
+    draw(sz){ return drawT(sz); }
+  },
+
+  U: {
+    diff:'medium', category:'TWO FINGER',
+    confusion:['V','H','R','2'],
+    desc:'Raise index and middle fingers together, pressing side by side. No gap between them. Ring and pinky curl down.',
+    tip:'U fingers are like a wall — pressed flush together. Any gap and it looks like V.',
+    fingers:{thumb:['SIDE',55],index:['UP',100],middle:['UP',100],ring:['CURLED',10],pinky:['CURLED',10]},
+    motion:false,
+    draw(sz){ return drawU(sz); }
+  },
+
+  V: {
+    diff:'medium', category:'TWO FINGER',
+    confusion:['U','K','R'],
+    desc:'Peace sign! Raise index and middle fingers spread apart in a V shape. Ring and pinky curled, thumb to side.',
+    tip:'The spread between index and middle is the only difference from U. Open them like scissors.',
+    fingers:{thumb:['SIDE',55],index:['UP-SPREAD',100],middle:['UP-SPREAD',100],ring:['CURLED',10],pinky:['CURLED',10]},
+    motion:false,
+    draw(sz){ return drawV(sz); }
+  },
+
+  W: {
+    diff:'medium', category:'THREE FINGER',
+    confusion:['6'],
+    desc:'Hold index, middle, and ring fingers up spread apart in a W. Pinky curled, thumb to side.',
+    tip:'Three spread fingers = W. The spread makes three clear peaks like the capital W.',
+    fingers:{thumb:['SIDE',55],index:['UP',100],middle:['UP',100],ring:['UP',100],pinky:['CURLED',10]},
+    motion:false,
+    draw(sz){ return drawW(sz); }
+  },
+
+  X: {
+    diff:'medium', category:'HOOK',
+    confusion:['D','index-hook'],
+    desc:'Bend (hook) the index finger like a claw or come-here gesture. All other fingers stay curled in fist.',
+    tip:'X is a bent/hooked index finger — like you are beckoning someone. Not a full curl, just a hook.',
+    fingers:{thumb:['SIDE',55],index:['HOOKED',50],middle:['CURLED',10],ring:['CURLED',10],pinky:['CURLED',10]},
+    motion:false,
+    draw(sz){ return drawX(sz); }
+  },
+
+  Y: {
+    diff:'easy', category:'SHAKA',
+    confusion:['I','6'],
+    desc:'Extend thumb and pinky outward (shaka / hang-loose). Keep index, middle, ring fingers curled tightly.',
+    tip:'The shaka (🤙 hang loose) IS the ASL letter Y. Easiest one to remember by gesture!',
+    fingers:{thumb:['OUT',90],index:['CURLED',10],middle:['CURLED',10],ring:['CURLED',10],pinky:['OUT',90]},
+    motion:false,
+    draw(sz){ return drawY(sz); }
+  },
+
+  Z: {
+    diff:'medium', category:'MOTION',
+    confusion:['J','1'],
+    desc:'Point index finger up. Draw the letter Z in the air: move right (top), diagonal down-left, then right again (bottom).',
+    tip:'Z is all about the path — two horizontal strokes with a diagonal connecting them. Trace it boldly.',
+    fingers:{thumb:['SIDE',55],index:['UP',100],middle:['CURLED',10],ring:['CURLED',10],pinky:['CURLED',10]},
+    motion:true,
+    draw(sz){ return drawZ(sz); }
+  }
+};
+
+const LETTER_ORDER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+
+/* ════════════════════════════════════════════════
+   SVG HAND DRAWING FUNCTIONS
+   Each returns an SVG string for a canonical 120×160 viewBox
+════════════════════════════════════════════════ */
+
+const C_THUMB='#ff6b6b', C_INDEX='#ffd93d', C_MIDDLE='#6bcb77', C_RING='#4ecdc4', C_PINKY='#c084fc', C_PALM='#2a2e40', C_WRIST='#e8ecf5';
+const GLOW = (c,r=8)=>`filter:drop-shadow(0 0 ${r}px ${c})`;
+
+function svgWrap(content, w=120, h=160){
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${content}</svg>`;
+}
+
+// Shared palm base
+function palmBase(cx=60, py=130){
+  return `<ellipse cx="${cx}" cy="${py}" rx="30" ry="18" fill="${C_PALM}" stroke="rgba(255,255,255,.15)" stroke-width="1.5"/>`;
+}
+
+function finger(x1,y1,x2,y2,color,w=10,glow=true){
+  const g = glow ? ` style="${GLOW(color)}"` : '';
+  return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${w}" stroke-linecap="round"${g}/>`;
+}
+
+function fingerBent(pts, color, w=10){
+  const d = pts.map((p,i)=>i===0?`M${p[0]},${p[1]}`:`L${p[0]},${p[1]}`).join(' ');
+  return `<path d="${d}" stroke="${color}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none" style="${GLOW(color)}"/>`;
+}
+
+function dot(x,y,r,color){
+  return `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}" style="${GLOW(color)}"/>`;
+}
+
+// ── A: Fist, thumb to side ──
+function drawFist(sz=120, opts={}){
+  const knuckleY = 82, baseY = 118;
+  let s = palmBase(60,130);
+  // Four curled fingers as small arcs
+  const fc = [C_INDEX,C_MIDDLE,C_RING,C_PINKY];
+  const fx = [38,50,63,76];
+  fx.forEach((x,i)=>{
+    // Curled: short stub visible above knuckle
+    s += `<path d="M${x},${baseY} Q${x-4},${knuckleY+4} ${x},${knuckleY}" stroke="${fc[i]}" stroke-width="10" stroke-linecap="round" fill="none" style="${GLOW(fc[i],5)}"/>`;
+    // Tip dot at knuckle
+    s += dot(x, knuckleY, 5, fc[i]);
+  });
+  // Thumb to side
+  s += `<path d="M38,${baseY-8} Q22,${baseY-15} 20,${knuckleY+8}" stroke="${C_THUMB}" stroke-width="10" stroke-linecap="round" fill="none" style="${GLOW(C_THUMB)}"/>`;
+  s += dot(20, knuckleY+8, 6, C_THUMB);
+  return svgWrap(s);
+}
+
+// ── B: Flat hand ──
+function drawFlat(sz=120, opts={}){
+  let s = palmBase(60,130);
+  const fc = [C_INDEX,C_MIDDLE,C_RING,C_PINKY];
+  const fx = [40,51,63,74];
+  const ft = [28,20,22,32]; // tip Y
+  fx.forEach((x,i)=>{
+    s += finger(x,118,x,ft[i],fc[i],10);
+    s += dot(x,ft[i],5,fc[i]);
+  });
+  // Thumb tucked across (horizontal line)
+  s += `<path d="M72,125 Q60,120 48,126" stroke="${C_THUMB}" stroke-width="10" stroke-linecap="round" fill="none" style="${GLOW(C_THUMB)}"/>`;
+  s += dot(48,126,5,C_THUMB);
+  return svgWrap(s);
+}
+
+// ── C: Curved C shape ──
+function drawC(sz=120){
+  let s = '';
+  // Draw a C using arc
+  s += `<path d="M88,45 Q95,80 88,118 Q78,142 60,145 Q38,142 28,118 Q18,80 28,45" stroke="rgba(255,255,255,.1)" stroke-width="28" stroke-linecap="round" fill="none"/>`;
+  s += `<path d="M88,45 Q95,80 88,118 Q78,142 60,145 Q38,142 28,118 Q18,80 28,45" stroke="${C_INDEX}" stroke-width="8" stroke-linecap="round" fill="none" style="${GLOW(C_INDEX)}"/>`;
+  // Thumb tip
+  s += dot(88,45,7,C_THUMB);
+  // Finger tips along the curve
+  [[74,38,'#ffd93d'],[56,35,'#6bcb77'],[40,38,'#4ecdc4'],[28,50,'#c084fc']].forEach(([x,y,c])=>{
+    s += dot(x,y,6,c);
+  });
+  // Wrist
+  s += `<ellipse cx="60" cy="150" rx="22" ry="8" fill="${C_PALM}" stroke="rgba(255,255,255,.1)" stroke-width="1"/>`;
+  return svgWrap(s, 120, 165);
+}
+
+// ── D: Index up, others make circle ──
+function drawD(sz=120){
+  let s = palmBase(60,130);
+  // Index straight up
+  s += finger(50,118,50,28,C_INDEX,10);
+  s += dot(50,28,6,C_INDEX);
+  // Middle, ring, pinky curve to thumb
+  s += `<path d="M60,115 Q75,100 78,85 Q78,65 68,58" stroke="${C_MIDDLE}" stroke-width="9" stroke-linecap="round" fill="none" style="${GLOW(C_MIDDLE,5)}"/>`;
+  s += `<path d="M68,115 Q83,98 84,80 Q83,62 72,55" stroke="${C_RING}" stroke-width="8" stroke-linecap="round" fill="none" style="${GLOW(C_RING,5)}"/>`;
+  s += `<path d="M76,113 Q89,96 88,76 Q87,60 76,53" stroke="${C_PINKY}" stroke-width="7" stroke-linecap="round" fill="none" style="${GLOW(C_PINKY,5)}"/>`;
+  // Thumb arcs to touch those tips
+  s += `<path d="M38,120 Q30,100 35,70 Q40,52 52,42" stroke="${C_THUMB}" stroke-width="10" stroke-linecap="round" fill="none" style="${GLOW(C_THUMB)}"/>`;
+  s += dot(52,42,6,C_THUMB);
+  // Circle indicator
+  s += `<circle cx="65" cy="68" r="20" stroke="rgba(198,255,79,.2)" stroke-width="1.5" fill="none" stroke-dasharray="3,3"/>`;
+  return svgWrap(s);
+}
+
+// ── E: Claw, fingers hooked down ──
+function drawE(sz=120){
+  let s = palmBase(60,130);
+  const fc = [C_INDEX,C_MIDDLE,C_RING,C_PINKY];
+  const bx = [40,51,63,75];
+  bx.forEach((x,i)=>{
+    // Hook shape: goes up then bends down toward palm
+    s += `<path d="M${x},120 L${x},88 Q${x+3},76 ${x+10},82" stroke="${fc[i]}" stroke-width="9" stroke-linecap="round" fill="none" style="${GLOW(fc[i],5)}"/>`;
+    s += dot(x+10,82,5,fc[i]);
+  });
+  // Thumb tucked under
+  s += `<path d="M40,125 Q32,120 28,112 Q26,100 32,95" stroke="${C_THUMB}" stroke-width="9" stroke-linecap="round" fill="none" style="${GLOW(C_THUMB)}"/>`;
+  s += dot(32,95,5,C_THUMB);
+  return svgWrap(s);
+}
+
+// ── F: Index+thumb pinch, 3 fingers up ──
+function drawF(sz=120){
+  let s = palmBase(60,130);
+  // Middle, ring, pinky up
+  [[56,25,C_MIDDLE],[66,28,C_RING],[76,35,C_PINKY]].forEach(([x,ty,c])=>{
+    s += finger(x,118,x,ty,c,10);
+    s += dot(x,ty,6,c);
+  });
+  // Index curves down to pinch thumb
+  s += `<path d="M46,115 Q40,95 38,80 Q36,65 44,58" stroke="${C_INDEX}" stroke-width="9" stroke-linecap="round" fill="none" style="${GLOW(C_INDEX)}"/>`;
+  // Thumb curves up to meet index
+  s += `<path d="M38,125 Q28,112 30,90 Q34,68 44,58" stroke="${C_THUMB}" stroke-width="10" stroke-linecap="round" fill="none" style="${GLOW(C_THUMB)}"/>`;
+  s += dot(44,58,8,C_THUMB);
+  // Pinch circle
+  s += `<circle cx="44" cy="58" r="9" stroke="rgba(198,255,79,.4)" stroke-width="1.5" fill="none"/>`;
+  return svgWrap(s);
+}
+
+// ── G: Index points sideways ──
+function drawG(sz=120){
+  let s = '';
+  // Wrist at bottom-right
+  s += `<ellipse cx="80" cy="125" rx="22" ry="12" fill="${C_PALM}" stroke="rgba(255,255,255,.12)" stroke-width="1.5" transform="rotate(-10,80,125)"/>`;
+  // Index pointing left
+  s += finger(75,100, 28,88, C_INDEX,10);
+  s += dot(28,88,7,C_INDEX);
+  // Thumb parallel below index
+  s += `<path d="M78,115 Q62,108 30,100" stroke="${C_THUMB}" stroke-width="10" stroke-linecap="round" fill="none" style="${GLOW(C_THUMB)}"/>`;
+  s += dot(30,100,6,C_THUMB);
+  // Middle,ring,pinky curled
+  [[82,85,'#6bcb77'],[90,85,'#4ecdc4'],[97,87,'#c084fc']].forEach(([x,y,c])=>{
+    s += `<path d="M${x},112 Q${x+4},100 ${x},${y}" stroke="${c}" stroke-width="8" stroke-linecap="round" fill="none" style="${GLOW(c,4)}"/>`;
+    s += dot(x,y,4,c);
+  });
+  // Direction arrow
+  s += `<path d="M42,78 L28,88 L42,98" stroke="rgba(198,255,79,.5)" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  return svgWrap(s, 130, 145);
+}
+
+// ── H: Two fingers sideways ──
+function drawH(sz=120){
+  let s = '';
+  s += `<ellipse cx="85" cy="125" rx="22" ry="12" fill="${C_PALM}" stroke="rgba(255,255,255,.12)" stroke-width="1.5" transform="rotate(-10,85,125)"/>`;
+  // Index and middle both pointing left, together
+  [[100,90,C_INDEX],[100,104,C_MIDDLE]].forEach(([x,y,c])=>{
+    s += finger(x,y, 28,y,c,9);
+    s += dot(28,y,6,c);
+  });
+  // Thumb
+  s += `<path d="M88,118 Q72,115 55,112" stroke="${C_THUMB}" stroke-width="9" stroke-linecap="round" fill="none" style="${GLOW(C_THUMB)}"/>`;
+  // Ring, pinky curled
+  [[95,95,'#4ecdc4'],[103,93,'#c084fc']].forEach(([x,y,c])=>{
+    s += `<path d="M${x},115 Q${x+5},105 ${x+2},${y}" stroke="${c}" stroke-width="7" stroke-linecap="round" fill="none" style="${GLOW(c,4)}"/>`;
+    s += dot(x+2,y,4,c);
+  });
+  return svgWrap(s, 130, 145);
+}
+
+// ── I: Pinky only ──
+function drawI(sz=120){
+  let s = palmBase(60,130);
+  const fc = [C_INDEX,C_MIDDLE,C_RING];
+  [40,52,64].forEach((x,i)=>{
+    s += `<path d="M${x},118 Q${x-2},105 ${x+2},95" stroke="${fc[i]}" stroke-width="9" stroke-linecap="round" fill="none" style="${GLOW(fc[i],4)}"/>`;
+    s += dot(x+2,95,4,fc[i]);
+  });
+  // Pinky up — prominent
+  s += finger(76,118, 76,30, C_PINKY, 11);
+  s += dot(76,30,7,C_PINKY);
+  // Thumb side
+  s += `<path d="M40,122 Q28,115 25,105" stroke="${C_THUMB}" stroke-width="9" stroke-linecap="round" fill="none" style="${GLOW(C_THUMB)}"/>`;
+  s += dot(25,105,5,C_THUMB);
+  return svgWrap(s);
+}
+
+// ── J: I position + motion trail ──
+function drawJ(sz=120){
+  let s = palmBase(60,130);
+  const fc = [C_INDEX,C_MIDDLE,C_RING];
+  [40,52,64].forEach((x,i)=>{
+    s += `<path d="M${x},118 Q${x-2},105 ${x+2},95" stroke="${fc[i]}" stroke-width="9" stroke-linecap="round" fill="none" style="${GLOW(fc[i],4)}"/>`;
+    s += dot(x+2,95,4,fc[i]);
+  });
+  s += finger(76,118, 76,30, C_PINKY, 11);
+  s += dot(76,30,7,C_PINKY);
+  s += `<path d="M36,120 Q28,112 25,105" stroke="${C_THUMB}" stroke-width="9" stroke-linecap="round" fill="none" style="${GLOW(C_THUMB)}"/>`;
+  // Motion trail — J path
+  s += `<path d="M76,30 Q76,65 65,80 Q52,90 48,80" stroke="${C_PINKY}" stroke-width="3" stroke-linecap="round" fill="none" opacity=".5" stroke-dasharray="5,4" class="motion-path"/>`;
+  // Arrow at end
+  s += `<path d="M44,82 L48,80 L48,74" stroke="${C_PINKY}" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/>`;
+  // Animated dots along path
+  s += `<circle cx="76" cy="30" r="4" fill="${C_PINKY}" opacity=".9"><animate attributeName="cy" values="30;65;80;75" dur="2s" repeatCount="indefinite"/><animate attributeName="cx" values="76;76;65;48" dur="2s" repeatCount="indefinite"/></circle>`;
+  return svgWrap(s);
+}
+
+// ── K: V + thumb middle ──
+function drawK(sz=120){
+  let s = palmBase(60,130);
+  // Index
+  s += finger(46,118, 42,30, C_INDEX, 10);
+  s += dot(42,30,6,C_INDEX);
+  // Middle  
+  s += finger(58,118, 62,30, C_MIDDLE, 10);
+  s += dot(62,30,6,C_MIDDLE);
+  // Thumb between them — touches middle finger side
+  s += `<path d="M38,122 Q40,98 50,72 Q54,54 62,40" stroke="${C_THUMB}" stroke-width="10" stroke-linecap="round" fill="none" style="${GLOW(C_THUMB)}"/>`;
+  s += dot(62,40,6,C_THUMB);
+  // Ring, pinky curled
+  [[68,118,C_RING],[78,116,C_PINKY]].forEach(([x,y,c])=>{
+    s += `<path d="M${x},${y} Q${x+2},102 ${x},92" stroke="${c}" stroke-width="8" stroke-linecap="round" fill="none" style="${GLOW(c,4)}"/>`;
+  });
+  // Touch indicator
+  s += `<circle cx="62" cy="40" r="10" stroke="rgba(198,255,79,.4)" stroke-width="1.5" fill="none"/>`;
+  return svgWrap(s);
+}
+
+// ── L: L shape ──
+function drawL(sz=120){
+  let s = palmBase(60,130);
+  // Thumb horizontal
+  s += finger(40,120, 8,120, C_THUMB, 11);
+  s += dot(8,120,7,C_THUMB);
+  // Index vertical
+  s += finger(40,118, 40,28, C_INDEX, 11);
+  s += dot(40,28,7,C_INDEX);
+  // Others curled
+  [[52,118,C_MIDDLE],[64,118,C_RING],[74,116,C_PINKY]].forEach(([x,y,c])=>{
+    s += `<path d="M${x},${y} Q${x+2},105 ${x},96" stroke="${c}" stroke-width="8" stroke-linecap="round" fill="none" style="${GLOW(c,4)}"/>`;
+  });
+  // Corner dot showing L angle
+  s += dot(40,120,8,'rgba(198,255,79,.6)');
+  return svgWrap(s);
+}
+
+// ── M: 3 fingers over thumb ──
+function drawM(sz=120){
+  let s = palmBase(60,130);
+  // Thumb (tucked under)
+  s += `<path d="M48,124 Q52,115 52,108" stroke="${C_THUMB}" stroke-width="10" stroke-linecap="round" fill="none" style="${GLOW(C_THUMB)}"/>`;
+  s += dot(52,108,5,C_THUMB);
+  // Index, middle, ring fold OVER the thumb
+  [[40,105,C_INDEX,'m'],[52,100,C_MIDDLE,'m'],[64,105,C_RING,'m']].forEach(([x,ty,c])=>{
+    s += `<path d="M${x},118 Q${x-4},${ty+8} ${x},${ty}" stroke="${c}" stroke-width="10" stroke-linecap="round" fill="none" style="${GLOW(c,5)}"/>`;
+    s += dot(x,ty,5,c);
+  });
+  // Pinky curls alongside
+  s += `<path d="M76,116 Q80,105 78,97" stroke="${C_PINKY}" stroke-width="8" stroke-linecap="round" fill="none" style="${GLOW(C_PINKY,4)}"/>`;
+  // Count label: 3 humps
+  s += `<text x="60" y="20" text-anchor="middle" font-family="Space Mono" font-size="9" fill="rgba(198,255,79,.5)" letter-spacing="1">3 FINGERS = M</text>`;
+  return svgWrap(s, 120, 165);
+}
+
+// ── N: 2 fingers over thumb ──
+function drawN(sz=120){
+  let s = palmBase(60,130);
+  s += `<path d="M50,124 Q54,115 54,108" stroke="${C_THUMB}" stroke-width="10" stroke-linecap="round" fill="none" style="${GLOW(C_THUMB)}"/>`;
+  s += dot(54,108,5,C_THUMB);
+  // Index, middle fold over
+  [[42,105,C_INDEX],[54,100,C_MIDDLE]].forEach(([x,ty,c])=>{
+    s += `<path d="M${x},118 Q${x-4},${ty+8} ${x},${ty}" stroke="${c}" stroke-width="10" stroke-linecap="round" fill="none" style="${GLOW(c,5)}"/>`;
+    s += dot(x,ty,5,c);
+  });
+  // Ring, pinky curled naturally
+  [[66,118,C_RING],[76,116,C_PINKY]].forEach(([x,y,c])=>{
+    s += `<path d="M${x},${y} Q${x+2},105 ${x},97" stroke="${c}" stroke-width="8" stroke-linecap="round" fill="none" style="${GLOW(c,4)}"/>`;
+    s += dot(x,97,4,c);
+  });
+  s += `<text x="60" y="20" text-anchor="middle" font-family="Space Mono" font-size="9" fill="rgba(198,255,79,.5)" letter-spacing="1">2 FINGERS = N</text>`;
+  return svgWrap(s, 120, 165);
+}
+
+// ── O: Circle ──
+function drawO(sz=120){
+  let s = palmBase(60,135);
+  // All fingertips meet thumb — circular arrangement
+  const tips = [[50,50,C_THUMB],[38,62,C_INDEX],[38,78,C_MIDDLE],[42,92,C_RING],[50,100,C_PINKY]];
+  // Draw fingers curving into center
+  const cx=50, cy=78;
+  [
+    [48,125,C_INDEX,38,62],[58,122,C_MIDDLE,38,78],[66,120,C_RING,42,92],[74,118,C_PINKY,50,100]
+  ].forEach(([bx,by,c,tx,ty])=>{
+    s += `<path d="M${bx},${by} Q${bx-4},${(by+ty)/2} ${tx},${ty}" stroke="${c}" stroke-width="9" stroke-linecap="round" fill="none" style="${GLOW(c,5)}"/>`;
+    s += dot(tx,ty,5,c);
+  });
+  s += `<path d="M40,128 Q28,110 30,82 Q32,62 50,52" stroke="${C_THUMB}" stroke-width="10" stroke-linecap="round" fill="none" style="${GLOW(C_THUMB)}"/>`;
+  s += dot(50,52,6,C_THUMB);
+  // Circle overlay
+  s += `<circle cx="48" cy="74" r="24" stroke="rgba(198,255,79,.25)" stroke-width="2" fill="none" stroke-dasharray="4,3"/>`;
+  return svgWrap(s, 120, 155);
+}
+
+// ── P: K rotated down ──
+function drawP(sz=120){
+  let s = '';
+  s += `<ellipse cx="60" cy="28" rx="26" ry="14" fill="${C_PALM}" stroke="rgba(255,255,255,.12)" stroke-width="1.5"/>`;
+  // Index points down
+  s += finger(52,34, 52,100, C_INDEX, 10);
+  s += dot(52,100,6,C_INDEX);
+  // Middle points down slightly beside
+  s += finger(64,34, 64,95, C_MIDDLE, 10);
+  s += dot(64,95,6,C_MIDDLE);
+  // Thumb between, touching middle
+  s += `<path d="M48,26 Q42,40 44,60 Q46,78 64,78" stroke="${C_THUMB}" stroke-width="10" stroke-linecap="round" fill="none" style="${GLOW(C_THUMB)}"/>`;
+  s += dot(64,78,6,C_THUMB);
+  // Ring, pinky curled up
+  [[74,30,C_RING],[83,28,C_PINKY]].forEach(([x,y,c])=>{
+    s += `<path d="M${x},35 Q${x+4},22 ${x+2},${y}" stroke="${c}" stroke-width="7" stroke-linecap="round" fill="none" style="${GLOW(c,4)}"/>`;
+  });
+  // Rotation indicator
+  s += `<path d="M42,100 L52,100 L52,88" stroke="rgba(198,255,79,.5)" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  return svgWrap(s, 120, 115);
+}
+
+// ── Q: G rotated down ──
+function drawQ(sz=120){
+  let s = '';
+  s += `<ellipse cx="65" cy="30" rx="24" ry="14" fill="${C_PALM}" stroke="rgba(255,255,255,.12)" stroke-width="1.5"/>`;
+  // Index and thumb both down
+  s += finger(55,36, 55,100, C_INDEX, 10);
+  s += dot(55,100,7,C_INDEX);
+  s += finger(70,35, 70,98, C_THUMB, 10);
+  s += dot(70,98,7,C_THUMB);
+  // Others curled
+  [[76,32,C_MIDDLE],[85,30,C_RING],[94,28,C_PINKY]].forEach(([x,y,c])=>{
+    s += `<path d="M${x},38 Q${x+4},25 ${x+2},${y}" stroke="${c}" stroke-width="7" stroke-linecap="round" fill="none" style="${GLOW(c,4)}"/>`;
+  });
+  return svgWrap(s, 120, 120);
+}
+
+// ── R: Crossed index+middle ──
+function drawR(sz=120){
+  let s = palmBase(60,130);
+  // Middle straight
+  s += finger(62,118, 58,28, C_MIDDLE, 10);
+  s += dot(58,28,6,C_MIDDLE);
+  // Index crosses OVER middle
+  s += finger(52,118, 48,28, C_INDEX, 10);
+  s += dot(48,28,6,C_INDEX);
+  // Cross point glow
+  s += `<circle cx="53" cy="74" r="7" fill="rgba(198,255,79,.15)" stroke="rgba(198,255,79,.5)" stroke-width="1.5"/>`;
+  // Ring, pinky curled
+  [[68,116,C_RING,'4ecdc4'],[78,114,C_PINKY,'c084fc']].forEach(([x,y,c])=>{
+    s += `<path d="M${x},${y} Q${x+2},103 ${x},95" stroke="${c}" stroke-width="8" stroke-linecap="round" fill="none" style="${GLOW(c,4)}"/>`;
+  });
+  // Thumb
+  s += `<path d="M38,122 Q26,115 24,105" stroke="${C_THUMB}" stroke-width="9" stroke-linecap="round" fill="none" style="${GLOW(C_THUMB)}"/>`;
+  return svgWrap(s);
+}
+
+// ── S: Thumb across front ──
+function drawS(sz=120){
+  let s = palmBase(60,130);
+  // Four curled fingers
+  const fc = [C_INDEX,C_MIDDLE,C_RING,C_PINKY];
+  [38,50,62,74].forEach((x,i)=>{
+    s += `<path d="M${x},${118} Q${x-4},105 ${x},95" stroke="${fc[i]}" stroke-width="10" stroke-linecap="round" fill="none" style="${GLOW(fc[i],5)}"/>`;
+    s += dot(x,95,5,fc[i]);
+  });
+  // Thumb across the FRONT (horizontal line over knuckles)
+  s += `<path d="M34,100 Q56,90 80,95" stroke="${C_THUMB}" stroke-width="10" stroke-linecap="round" fill="none" style="${GLOW(C_THUMB)}"/>`;
+  s += dot(34,100,6,C_THUMB);
+  s += dot(80,95,6,C_THUMB);
+  // Label to distinguish from A
+  s += `<text x="60" y="20" text-anchor="middle" font-family="Space Mono" font-size="8" fill="rgba(255,181,71,.6)" letter-spacing=".5">THUMB IN FRONT</text>`;
+  return svgWrap(s, 120, 155);
+}
+
+// ── T: Thumb between index+middle ──
+function drawT(sz=120){
+  let s = palmBase(60,130);
+  // Four curled fingers
+  const fc = [C_INDEX,C_MIDDLE,C_RING,C_PINKY];
+  [40,52,64,76].forEach((x,i)=>{
+    s += `<path d="M${x},118 Q${x-4},105 ${x},96" stroke="${fc[i]}" stroke-width="10" stroke-linecap="round" fill="none" style="${GLOW(fc[i],5)}"/>`;
+    s += dot(x,96,5,fc[i]);
+  });
+  // Thumb BETWEEN index and middle, tip peeks out
+  s += `<path d="M40,122 Q44,112 46,105 Q48,98 46,92" stroke="${C_THUMB}" stroke-width="10" stroke-linecap="round" fill="none" style="${GLOW(C_THUMB)}"/>`;
+  s += dot(46,92,7,C_THUMB);
+  // Arrow showing the thumb poking between
+  s += `<path d="M40,92 L46,92 L46,98" stroke="rgba(198,255,79,.6)" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  s += `<text x="60" y="20" text-anchor="middle" font-family="Space Mono" font-size="8" fill="rgba(198,255,79,.5)" letter-spacing=".5">THUMB BETWEEN</text>`;
+  return svgWrap(s, 120, 155);
+}
+
+// ── U: 2 fingers together ──
+function drawU(sz=120){
+  let s = palmBase(60,130);
+  // Index+middle together, no gap
+  [[46,28,C_INDEX],[58,28,C_MIDDLE]].forEach(([x,ty,c])=>{
+    s += finger(x,118, x,ty, c, 11);
+    s += dot(x,ty,7,c);
+  });
+  // Ring, pinky curled
+  [[70,118,C_RING],[80,116,C_PINKY]].forEach(([x,y,c])=>{
+    s += `<path d="M${x},${y} Q${x+2},104 ${x},95" stroke="${c}" stroke-width="8" stroke-linecap="round" fill="none" style="${GLOW(c,4)}"/>`;
+  });
+  // Thumb
+  s += `<path d="M36,122 Q25,115 23,105" stroke="${C_THUMB}" stroke-width="9" stroke-linecap="round" fill="none" style="${GLOW(C_THUMB)}"/>`;
+  // U = together indicator (bracket)
+  s += `<path d="M38,15 Q52,10 66,15" stroke="rgba(198,255,79,.5)" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  s += `<text x="52" y="10" text-anchor="middle" font-family="Space Mono" font-size="7" fill="rgba(198,255,79,.5)">TOGETHER</text>`;
+  return svgWrap(s);
+}
+
+// ── V: Peace sign spread ──
+function drawV(sz=120){
+  let s = palmBase(60,130);
+  // Index angled left
+  s += finger(48,118, 34,26, C_INDEX, 11);
+  s += dot(34,26,7,C_INDEX);
+  // Middle angled right
+  s += finger(62,118, 76,26, C_MIDDLE, 11);
+  s += dot(76,26,7,C_MIDDLE);
+  // Spread indicator
+  s += `<path d="M34,18 L55,12 L76,18" stroke="rgba(198,255,79,.5)" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  s += `<text x="55" y="11" text-anchor="middle" font-family="Space Mono" font-size="7" fill="rgba(198,255,79,.5)">SPREAD</text>`;
+  // Ring, pinky curled
+  [[70,118,C_RING],[80,116,C_PINKY]].forEach(([x,y,c])=>{
+    s += `<path d="M${x},${y} Q${x+2},104 ${x},95" stroke="${c}" stroke-width="8" stroke-linecap="round" fill="none" style="${GLOW(c,4)}"/>`;
+  });
+  // Thumb
+  s += `<path d="M36,122 Q25,114 23,105" stroke="${C_THUMB}" stroke-width="9" stroke-linecap="round" fill="none" style="${GLOW(C_THUMB)}"/>`;
+  return svgWrap(s);
+}
+
+// ── W: 3 spread fingers ──
+function drawW(sz=120){
+  let s = palmBase(60,130);
+  // Three fingers spread
+  [[40,118,34,25,C_INDEX],[56,118,56,22,C_MIDDLE],[72,118,78,25,C_RING]].forEach(([bx,by,tx,ty,c])=>{
+    s += finger(bx,by, tx,ty, c, 10);
+    s += dot(tx,ty,7,c);
+  });
+  // Pinky curled
+  s += `<path d="M82,116 Q86,104 84,96" stroke="${C_PINKY}" stroke-width="8" stroke-linecap="round" fill="none" style="${GLOW(C_PINKY,4)}"/>`;
+  // Thumb
+  s += `<path d="M34,122 Q23,115 21,105" stroke="${C_THUMB}" stroke-width="9" stroke-linecap="round" fill="none" style="${GLOW(C_THUMB)}"/>`;
+  // W label above
+  s += `<text x="56" y="14" text-anchor="middle" font-family="Space Mono" font-size="8" fill="rgba(198,255,79,.5)" letter-spacing="1">3 = W</text>`;
+  return svgWrap(s);
+}
+
+// ── X: Hooked index ──
+function drawX(sz=120){
+  let s = palmBase(60,130);
+  // Index hooked
+  s += `<path d="M48,118 Q44,98 45,80 Q46,65 56,62" stroke="${C_INDEX}" stroke-width="10" stroke-linecap="round" fill="none" style="${GLOW(C_INDEX)}"/>`;
+  s += dot(56,62,6,C_INDEX);
+  // Others curled
+  [[56,118,C_MIDDLE],[66,118,C_RING],[76,116,C_PINKY]].forEach(([x,y,c])=>{
+    s += `<path d="M${x},${y} Q${x+2},105 ${x},97" stroke="${c}" stroke-width="9" stroke-linecap="round" fill="none" style="${GLOW(c,4)}"/>`;
+  });
+  // Thumb
+  s += `<path d="M38,122 Q26,115 24,105" stroke="${C_THUMB}" stroke-width="9" stroke-linecap="round" fill="none" style="${GLOW(C_THUMB)}"/>`;
+  // Hook indicator
+  s += `<path d="M44,68 L56,62 L54,72" stroke="rgba(198,255,79,.6)" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  s += `<text x="60" y="20" text-anchor="middle" font-family="Space Mono" font-size="8" fill="rgba(198,255,79,.5)" letter-spacing=".5">HOOK BEND</text>`;
+  return svgWrap(s, 120, 155);
+}
+
+// ── Y: Shaka ──
+function drawY(sz=120){
+  let s = palmBase(60,130);
+  // Thumb out left
+  s += finger(40,120, 8,112, C_THUMB, 12);
+  s += dot(8,112,8,C_THUMB);
+  // Pinky out right
+  s += finger(76,118, 104,106, C_PINKY, 12);
+  s += dot(104,106,8,C_PINKY);
+  // Index, middle, ring curled
+  [[44,118,C_INDEX],[55,118,C_MIDDLE],[66,118,C_RING]].forEach(([x,y,c])=>{
+    s += `<path d="M${x},${y} Q${x-2},105 ${x},97" stroke="${c}" stroke-width="9" stroke-linecap="round" fill="none" style="${GLOW(c,4)}"/>`;
+  });
+  // Shaka label
+  s += `<text x="56" y="20" text-anchor="middle" font-family="Space Mono" font-size="8" fill="rgba(198,255,79,.5)" letter-spacing=".5">🤙 SHAKA</text>`;
+  return svgWrap(s, 120, 155);
+}
+
+// ── Z: Index + motion trail Z ──
+function drawZ(sz=120){
+  let s = palmBase(60,130);
+  // Index pointing up
+  s += finger(50,118, 50,30, C_INDEX, 10);
+  s += dot(50,30,6,C_INDEX);
+  // Others curled
+  [[60,118,C_MIDDLE],[70,118,C_RING],[79,116,C_PINKY]].forEach(([x,y,c])=>{
+    s += `<path d="M${x},${y} Q${x+2},105 ${x},96" stroke="${c}" stroke-width="8" stroke-linecap="round" fill="none" style="${GLOW(c,4)}"/>`;
+  });
+  s += `<path d="M36,122 Q25,115 24,106" stroke="${C_THUMB}" stroke-width="9" stroke-linecap="round" fill="none" style="${GLOW(C_THUMB)}"/>`;
+  // Z motion path
+  s += `<path d="M30,22 L75,22 L30,58 L75,58" stroke="${C_INDEX}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".5" stroke-dasharray="8,5" class="motion-path"/>`;
+  // Arrow at end
+  s += `<path d="M69,52 L75,58 L69,64" stroke="${C_INDEX}" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/>`;
+  // Animated dot
+  s += `<circle cx="30" cy="22" r="4" fill="${C_INDEX}" opacity=".9"><animate attributeName="cx" values="30;75;30;75" dur="2s" repeatCount="indefinite" keyTimes="0;0.33;0.66;1"/><animate attributeName="cy" values="22;22;58;58" dur="2s" repeatCount="indefinite" keyTimes="0;0.33;0.66;1"/></circle>`;
+  return svgWrap(s, 110, 145);
+}
+
+/* ════════════════════════════════════════════════
+   BUILD GRID
+════════════════════════════════════════════════ */
+let currentLetter = 'A';
+let currentFilter = 'all';
+
+const DIFF_COLORS = {easy:'var(--middle)',medium:'var(--amber)',hard:'var(--rose)'};
+const DIFF_LABELS = {easy:'EASY',medium:'MED',hard:'HARD'};
+
+function buildGrid(filter='all'){
+  const grid = document.getElementById('letter-grid');
+  grid.innerHTML = '';
+  LETTER_ORDER.forEach(lt => {
+    const d = LETTERS[lt];
+    if (filter !== 'all'){
+      if(filter==='easy'&&d.diff!=='easy') return;
+      if(filter==='medium'&&d.diff!=='medium') return;
+      if(filter==='hard'&&d.diff!=='hard') return;
+      if(filter==='motion'&&!d.motion) return;
+      if(filter==='fist'&&d.category!=='FIST FAMILY') return;
+      if(filter==='peace'&&d.category!=='TWO FINGER') return;
+    }
+    const card = document.createElement('div');
+    card.className = 'lcard' + (lt === currentLetter ? ' active' : '');
+    card.id = 'card-'+lt;
+    const svg = d.draw(52);
+    card.innerHTML = `
+      <div class="diff ${d.diff}">${DIFF_LABELS[d.diff]}</div>
+      <div class="cl">${lt}</div>
+      <div class="ch">${svg}</div>
+      <div class="ct">${d.category}</div>
+    `;
+    card.onclick = () => selectLetter(lt);
+    grid.appendChild(card);
+  });
+}
+
+/* ════════════════════════════════════════════════
+   DETAIL PANEL
+════════════════════════════════════════════════ */
+const FINGER_META = {
+  thumb:{color:C_THUMB,label:'THUMB'},
+  index:{color:C_INDEX,label:'INDEX'},
+  middle:{color:C_MIDDLE,label:'MIDDLE'},
+  ring:{color:C_RING,label:'RING'},
+  pinky:{color:C_PINKY,label:'PINKY'}
+};
+
+const STATUS_LABEL = {
+  'UP':'↑ Extended','DOWN':'↓ Down','SIDE':'→ Sideways','CURLED':'⤵ Curled',
+  'TUCKED':'↙ Tucked','UNDER':'↓ Under','OVER':'⬇ Over thumb','CIRCLE':'○ Circle',
+  'PINCH':'○ Pinching','PINCHED':'○ Pinched','CROSSED':'✕ Crossed',
+  'BETWEEN':'⟷ Between','BETWEEN-IM':'⟷ Bet. I+M','FRONT':'→ Across front',
+  'HOOKED':'⤷ Hooked','OUT':'← Out','PARALLEL':'→ Parallel',
+  'UP-SPREAD':'↑ Spread','DOWN':'↓ Down'
+};
+
+function selectLetter(lt){
+  document.getElementById('card-'+currentLetter)?.classList.remove('active');
+  currentLetter = lt;
+  document.getElementById('card-'+lt)?.classList.add('active');
+  document.getElementById('card-'+lt)?.scrollIntoView({block:'nearest',behavior:'smooth'});
+  renderDetail(lt);
+}
+
+function renderDetail(lt){
+  const d = LETTERS[lt];
+
+  // Header
+  document.getElementById('dp-letter').textContent = lt;
+  document.getElementById('dp-name').textContent = 'LETTER ' + lt;
+  document.getElementById('dp-diff').innerHTML = `<span style="color:${DIFF_COLORS[d.diff]};font-family:'Space Mono',monospace;font-size:10px">${DIFF_LABELS[d.diff]}</span>`;
+  document.getElementById('dp-cat').textContent = d.category;
+
+  // SVG hand — big version
+  const wrap = document.getElementById('dp-svg-wrap');
+  wrap.classList.remove('entering');
+  void wrap.offsetWidth;
+  wrap.classList.add('entering');
+  // Rescale SVG to fill stage
+  let bigSvg = d.draw(180);
+  // Scale up by replacing width/height attrs
+  bigSvg = bigSvg.replace(/width="(\d+)" height="(\d+)"/, (m,w,h)=>`width="${Math.round(w*1.5)}" height="${Math.round(h*1.5)}"`);
+  wrap.innerHTML = bigSvg;
+
+  // Motion badge
+  document.getElementById('motion-badge').classList.toggle('show', d.motion);
+
+  // Finger breakdown
+  const fb = document.getElementById('finger-breakdown');
+  fb.innerHTML = Object.entries(FINGER_META).map(([key,meta])=>{
+    const [status, fill] = d.fingers[key] || ['—', 0];
+    const lit = fill > 20;
+    return `<div class="fb-row${lit?' lit':''}">
+      <div class="fb-dot" style="color:${meta.color};background:${meta.color}"></div>
+      <div class="fb-name" style="color:${meta.color}">${meta.label}</div>
+      <div class="fb-track"><div class="fb-fill" style="width:${fill}%;background:${meta.color}"></div></div>
+      <div class="fb-label" style="color:${lit?meta.color:'var(--muted)'}">${STATUS_LABEL[status]||status}</div>
+    </div>`;
+  }).join('');
+
+  // Desc + tip
+  document.getElementById('dp-desc').textContent = d.desc;
+  document.getElementById('dp-tip').textContent = d.tip;
+
+  // Confusion partners
+  const cr = document.getElementById('dp-confusion-row');
+  if(d.confusion && d.confusion.length){
+    cr.innerHTML = `<div class="confusion-label">CONFUSED WITH:</div>` +
+      d.confusion.filter(c=>LETTERS[c]).map(c=>`<div class="conf-chip" onclick="selectLetter('${c}')">${c}</div>`).join('');
+    cr.style.display = 'flex';
+  } else {
+    cr.style.display = 'none';
+  }
+
+  // Nav buttons
+  const idx = LETTER_ORDER.indexOf(lt);
+  document.getElementById('btn-prev').disabled = idx===0;
+  document.getElementById('btn-prev').style.opacity = idx===0?'0.3':'1';
+  document.getElementById('btn-next').disabled = idx===LETTER_ORDER.length-1;
+  document.getElementById('btn-next').style.opacity = idx===LETTER_ORDER.length-1?'0.3':'1';
+}
+
+function navLetter(dir){
+  const idx = LETTER_ORDER.indexOf(currentLetter);
+  const next = LETTER_ORDER[idx+dir];
+  if(next) selectLetter(next);
+}
+
+/* ════════════════════════════════════════════════
+   FILTER
+════════════════════════════════════════════════ */
+function setFilter(f, btn){
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  buildGrid(f);
+}
+function filterLetters(f){ setFilter(f, document.querySelector('.filter-btn')); }
+
+/* ════════════════════════════════════════════════
+   PRACTICE OVERLAY
+════════════════════════════════════════════════ */
+let practiceQueue=[], practiceIdx=0, practiceActive=false, practiceHoldStart=null;
+const PRACTICE_HOLD=1000;
+
+function practiceOne(){
+  practiceQueue=[currentLetter];
+  practiceIdx=0;
+  openPractice();
+}
+window.practiceOne = practiceOne;
+
+function startPractice(){
+  const visible = Array.from(document.querySelectorAll('.lcard')).map(c=>c.id.replace('card-',''));
+  practiceQueue = visible;
+  practiceIdx = 0;
+  openPractice();
+}
+
+function openPractice(){
+  practiceActive = true;
+  practiceHoldStart = null;
+  const ol = document.getElementById('practice-overlay');
+  ol.classList.add('show');
+  buildPracticeProgress();
+  showPracticeTarget();
+}
+
+function closePractice(){
+  practiceActive = false;
+  practiceHoldStart = null;
+  document.getElementById('practice-overlay').classList.remove('show');
+  document.getElementById('po-hold-fill').style.width='0%';
+}
+window.closePractice = closePractice;
+
+function buildPracticeProgress(){
+  const prog = document.getElementById('po-progress');
+  prog.innerHTML = '';
+  practiceQueue.forEach((_,i)=>{
+    const dot = document.createElement('div');
+    dot.className = 'pp-dot' + (i===0?' cur':'');
+    dot.id = 'ppdot-'+i;
+    prog.appendChild(dot);
+  });
+}
+
+function showPracticeTarget(){
+  const lt = practiceQueue[practiceIdx];
+  document.getElementById('po-letter').textContent = lt;
+  document.getElementById('po-letter').style.animation='none';
+  void document.getElementById('po-letter').offsetWidth;
+  document.getElementById('po-letter').style.animation='pop-in .4s cubic-bezier(.34,1.56,.64,1)';
+
+  // Show hand guide in practice
+  const d = LETTERS[lt];
+  const poHand = document.getElementById('po-hand');
+  let svg = d.draw(100);
+  svg = svg.replace(/width="(\d+)" height="(\d+)"/, (m,w,h)=>`width="${Math.round(w*1.1)}" height="${Math.round(h*1.1)}"`);
+  poHand.innerHTML = svg;
+
+  document.getElementById('po-detected').textContent = '—';
+  document.getElementById('po-detected').classList.remove('match');
+  document.getElementById('po-result').textContent = 'Show your hand to the camera';
+  document.getElementById('po-hold-fill').style.width = '0%';
+
+  practiceQueue.forEach((_,i)=>{
+    const dot = document.getElementById('ppdot-'+i);
+    if(!dot) return;
+    dot.className = 'pp-dot' + (i<practiceIdx?' done':i===practiceIdx?' cur':'');
+  });
+}
+
+window.onPracticeDetected = function(letter, conf){
+  if(!practiceActive || !document.getElementById('practice-overlay').classList.contains('show')) return;
+  const target = practiceQueue[practiceIdx];
+  const det = document.getElementById('po-detected');
+  det.textContent = letter||'—';
+  if(letter===target && conf>0.55){
+    det.classList.add('match');
+    if(!practiceHoldStart) practiceHoldStart=Date.now();
+    const held=Date.now()-practiceHoldStart;
+    const pct=Math.min(100,Math.round(held/PRACTICE_HOLD*100));
+    document.getElementById('po-hold-fill').style.width=pct+'%';
+    document.getElementById('po-result').textContent=`Hold… ${pct}%`;
+    if(held>=PRACTICE_HOLD){
+      practiceHoldStart=null;
+      // confetti burst
+      spawnConfetti();
+      practiceIdx++;
+      if(practiceIdx>=practiceQueue.length){
+        document.getElementById('po-result').textContent='🎉 All done! Amazing work!';
+        setTimeout(closePractice,1800);
+      } else {
+        setTimeout(()=>{ showPracticeTarget(); },600);
+      }
+    }
+  } else {
+    det.classList.remove('match');
+    practiceHoldStart=null;
+    document.getElementById('po-hold-fill').style.width='0%';
+    const target2=practiceQueue[practiceIdx];
+    if(conf>0.4) document.getElementById('po-result').textContent=`Almost! Keep holding "${target2}"`;
+    else document.getElementById('po-result').textContent='Show your hand to the camera';
+  }
+};
+
+function spawnConfetti(){
+  const ol = document.getElementById('practice-overlay');
+  const colors=[C_INDEX,C_MIDDLE,C_RING,C_PINKY,C_THUMB,'#c6ff4f'];
+  for(let i=0;i<12;i++){
+    const dot=document.createElement('div');
+    dot.className='confetti-dot';
+    dot.style.cssText=`background:${colors[i%colors.length]};left:${30+Math.random()*40}%;top:45%;animation-delay:${Math.random()*.3}s`;
+    ol.appendChild(dot);
+    setTimeout(()=>dot.remove(),1000);
+  }
+}
+
+/* ════════════════════════════════════════════════
+   KEYBOARD NAV
+════════════════════════════════════════════════ */
+document.addEventListener('keydown', e=>{
+  if(e.key==='ArrowRight') navLetter(1);
+  else if(e.key==='ArrowLeft') navLetter(-1);
+  else if(e.key==='Escape') closePractice();
+  else if(e.key==='p'||e.key==='P') practiceOne();
+  else {
+    const lt=e.key.toUpperCase();
+    if(LETTERS[lt]) selectLetter(lt);
+  }
+});
+
+/* ════════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════════ */
+buildGrid();
+renderDetail('A');
+
+/* ════════════════════════════════════════════════
+   CONNECT TO PARENT WINDOW (if opened from SignAI)
+   Receives sign detections from main camera
+════════════════════════════════════════════════ */
+window.addEventListener('message', e=>{
+  if(e.data&&e.data.type==='signDetected'){
+    window.onPracticeDetected(e.data.letter, e.data.confidence);
+  }
+  if(e.data&&e.data.type==='setMode'){
+    switchLearnMode(e.data.mode);
+  }
+});
+
+/* ════════════════════════════════════════════════
+   ISL MODE SUPPORT
+════════════════════════════════════════════════ */
+let currentLearnMode = 'ASL';
+
+// ISL letter descriptions — key differences from ASL
+const ISL_OVERRIDES = {
+  A: { desc:'Closed fist with thumb pressed against the side of index finger (same basic shape as ASL A). Keep wrist upright.', tip:'ISL A is nearly identical to ASL A — a clean side-fist.' },
+  B: { desc:'Four fingers held straight up, pressed together. Thumb bends across the palm (similar to ASL B).', tip:'Keep the hand very upright and vertical — ISL B is held more stiffly.' },
+  D: { desc:'Index finger points up. Thumb and middle finger touch to form a circle, ring and pinky curl in.', tip:'The D circle is formed by thumb+middle, not thumb+all-fingers as in some dialects.' },
+  E: { desc:'All four fingertips curl down and touch the base of the palm. Thumb tucks underneath the fingers.', tip:'Flatten the curl more than ASL E — the fingertips should clearly touch the palm base.' },
+  G: { desc:'Index finger points forward (horizontally away from you). Thumb extends parallel. Other fingers curl.', tip:'ISL G points directly forward, not sideways — this is a key difference from ASL G.' },
+  J: { desc:'Pinky extends up. Draw the letter J in the air: curve down and hook left at the bottom.', tip:'ISL J is a motion sign — trace the entire J curve in the air with your pinky. Static detection shows pinky-up.' },
+  M: { desc:'Three fingers (index, middle, ring) fold down over the top of the thumb. Pinky curls naturally.', tip:'Three humps of the capital M = three fingers covering the thumb. Count your fingers to remember.' },
+  N: { desc:'Index and middle fingers fold down over the thumb. Ring and pinky remain curled.', tip:'Two bumps of N = two fingers over thumb. N has fewer fingers than M.' },
+  S: { desc:'Make a compact fist. Thumb folds over the front of all four curled fingers.', tip:'S has the thumb crossing the knuckles from the front — unlike A where the thumb is beside the fist.' },
+  T: { desc:'Tuck the thumb between the index and middle fingers so the thumb tip peeks out between them.', tip:'T in ISL: the cross-bar of the letter T is the thumb peeking between index and middle.' },
+  Z: { desc:'Point index finger. Draw the letter Z: right → diagonal down-left → right. Trace boldly in the air.', tip:'ISL Z is the same motion as ASL Z — trace a large, clear Z shape with your index finger.' },
+};
+
+function switchLearnMode(mode) {
+  currentLearnMode = mode;
+  const badge = document.getElementById('learn-mode-badge');
+  const heroText = document.getElementById('hero-mode-text');
+  const heroPsub = document.getElementById('hero-sub');
+  if (badge) {
+    badge.textContent = mode;
+    badge.style.background = mode === 'ISL' ? 'rgba(255,140,0,.15)' : 'rgba(0,229,255,.12)';
+    badge.style.borderColor = mode === 'ISL' ? 'rgba(255,140,0,.4)' : 'rgba(0,229,255,.3)';
+    badge.style.color       = mode === 'ISL' ? '#ff8c00' : '#00e5ff';
+  }
+  if (heroText) heroText.textContent = mode;
+  if (heroPsub) heroPsub.textContent = mode === 'ISL'
+    ? 'INDIAN SIGN LANGUAGE · 26 LETTERS · ANIMATED DIAGRAMS · PRACTICE'
+    : 'EVERY LETTER · ANIMATED HAND DIAGRAMS · CAMERA PRACTICE';
+
+  // Re-render current letter with ISL overlay info
+  if (currentLetter) renderDetail(currentLetter);
+}
+
+// Patch renderDetail to show ISL descriptions when in ISL mode
+const _origRenderDetail = renderDetail;
+window.renderDetail_patched = function(lt) {
+  _origRenderDetail(lt);
+  if (currentLearnMode === 'ISL' && ISL_OVERRIDES[lt]) {
+    const ov = ISL_OVERRIDES[lt];
+    const descEl = document.getElementById('dp-desc');
+    const tipEl  = document.getElementById('dp-tip');
+    if (descEl && ov.desc) descEl.textContent = '[ISL] ' + ov.desc;
+    if (tipEl  && ov.tip ) tipEl.textContent  = ov.tip;
+  }
+};
+// Override renderDetail used by selectLetter
+const origSelectLetter = window.selectLetter;
+window.selectLetter = function(lt) {
+  origSelectLetter(lt);
+  if (currentLearnMode === 'ISL' && ISL_OVERRIDES[lt]) {
+    const ov = ISL_OVERRIDES[lt];
+    const descEl = document.getElementById('dp-desc');
+    const tipEl  = document.getElementById('dp-tip');
+    if (descEl && ov.desc) descEl.textContent = '[ISL] ' + ov.desc;
+    if (tipEl  && ov.tip ) tipEl.textContent  = ov.tip;
+  }
+};
+</script>
+</body>
+</html>

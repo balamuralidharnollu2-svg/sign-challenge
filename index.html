@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SignAI v5 — ASL & ISL Interpreter</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink:#0b0c10; --ink2:#12151c; --ink3:#1d2030;
+  --glass:rgba(255,255,255,0.04); --border:rgba(255,255,255,0.07);
+  --lime:#c6ff4f; --cyan:#00e5ff; --rose:#ff4f8b; --amber:#ffb547; --violet:#b47fff;
+  --orange:#ff8c00;
+  --text:#e8ecf5; --muted:#5a6075; --radius:14px;
+  --f-thumb:#ff6b6b; --f-index:#ffd93d; --f-middle:#6bcb77; --f-ring:#4ecdc4; --f-pinky:#c084fc;
+  --mode-color: var(--lime);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:'Syne',sans-serif;background:var(--ink);color:var(--text);display:flex;flex-direction:column}
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:0.6}
+
+/* ── HEADER ── */
+header{display:flex;align-items:center;justify-content:space-between;padding:7px 14px;border-bottom:1px solid var(--border);flex-shrink:0;gap:6px;height:44px}
+.logo{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;letter-spacing:-.5px;flex-shrink:0}
+.logo-dot{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 10px var(--lime);animation:pulse-dot 2s ease-in-out infinite}
+@keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.7)}}
+.logo-version{font-size:9px;color:var(--muted);font-weight:400;margin-left:2px;font-family:'Space Mono',monospace}
+
+.header-center{display:flex;align-items:center;gap:6px;flex:1;justify-content:center}
+.tab-btn{background:var(--glass);border:1px solid var(--border);color:var(--muted);font-family:'Space Mono',monospace;font-size:9px;padding:5px 11px;border-radius:6px;cursor:pointer;transition:all .2s;letter-spacing:.4px;white-space:nowrap}
+.tab-btn.active{background:rgba(198,255,79,.1);border-color:rgba(198,255,79,.3);color:var(--lime)}
+.tab-btn:hover:not(.active){border-color:rgba(255,255,255,.15);color:var(--text)}
+
+/* ISL/ASL Mode Toggle */
+.mode-switch{display:flex;align-items:center;gap:6px;background:var(--ink2);border:1px solid var(--border);border-radius:20px;padding:3px 3px 3px 10px;flex-shrink:0}
+.mode-switch-label{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:.5px;color:var(--muted)}
+.mode-pills{display:flex;gap:2px;background:var(--ink3);border-radius:14px;padding:2px}
+.mode-pill{font-family:'Space Mono',monospace;font-size:8px;padding:3px 10px;border-radius:12px;cursor:pointer;transition:all .2s;color:var(--muted);border:none;background:transparent;letter-spacing:.5px}
+.mode-pill.active-asl{background:rgba(0,229,255,.15);color:var(--cyan)}
+.mode-pill.active-isl{background:rgba(255,140,0,.18);color:var(--orange)}
+
+.header-right{display:flex;gap:4px;align-items:center}
+.hdr-btn{background:var(--glass);border:1px solid var(--border);color:var(--muted);font-family:'Space Mono',monospace;font-size:9px;padding:5px 9px;border-radius:6px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.hdr-btn:hover{color:var(--text);border-color:rgba(255,255,255,.15)}
+#auto-speak-btn{color:var(--amber);border-color:rgba(255,181,71,.2);background:rgba(255,181,71,.05)}
+#auto-speak-btn.on{color:var(--lime);border-color:rgba(198,255,79,.3);background:rgba(198,255,79,.08)}
+
+/* ── MAIN LAYOUT ── */
+#main{flex:1;overflow:hidden;display:grid;grid-template-columns:1fr 360px;min-height:0}
+
+/* ── INTERPRETER VIEW ── */
+#interpreter-view{display:flex;flex-direction:column;height:100%;overflow:hidden;min-height:0}
+#cam-panel{position:relative;flex:1;overflow:hidden;background:#060709;min-height:0}
+#videoWrap{position:relative;width:100%;height:100%}
+#video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+#landmark-canvas{position:absolute;inset:0;width:100%;height:100%;}
+
+/* HUD corners */
+.hud-corner{position:absolute;width:20px;height:20px;border-color:var(--lime);border-style:solid;opacity:.45}
+.hud-corner.tl{top:10px;left:10px;border-width:2px 0 0 2px}
+.hud-corner.tr{top:10px;right:10px;border-width:2px 2px 0 0}
+.hud-corner.bl{bottom:10px;left:10px;border-width:0 0 2px 2px}
+.hud-corner.br{bottom:10px;right:10px;border-width:0 2px 2px 0}
+
+/* Scan line */
+#scan-line{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--lime),transparent);box-shadow:0 0 12px var(--lime);opacity:0;animation:scan 2.5s linear infinite;transition:opacity .3s}
+@keyframes scan{0%{top:0}100%{top:100%}}
+
+/* Cam status — now centered top */
+#cam-status{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.8);backdrop-filter:blur(12px);border:1px solid var(--border);padding:3px 12px;border-radius:20px;font-family:'Space Mono',monospace;font-size:9px;letter-spacing:1px;color:var(--muted);white-space:nowrap;z-index:10}
+#cam-status.active{color:var(--lime);border-color:rgba(198,255,79,.25)}
+
+/* Mode badge on camera (top right) */
+#cam-mode-badge{position:absolute;top:10px;right:10px;font-family:'Space Mono',monospace;font-size:9px;font-weight:700;letter-spacing:1px;padding:3px 10px;border-radius:20px;background:rgba(0,0,0,.8);border:1px solid;z-index:10;transition:all .3s}
+#cam-mode-badge.asl{color:var(--cyan);border-color:rgba(0,229,255,.3)}
+#cam-mode-badge.isl{color:var(--orange);border-color:rgba(255,140,0,.4)}
+
+/* Word confidence bar */
+#auto-speak-ring{position:absolute;top:10px;right:110px;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.7);backdrop-filter:blur(10px);border:1px solid var(--border);padding:3px 9px;border-radius:20px;font-family:'Space Mono',monospace;font-size:8px;color:var(--muted);z-index:10}
+#auto-speak-ring.active{color:var(--lime);border-color:rgba(198,255,79,.3)}
+#auto-speak-bar{width:44px;height:3px;background:var(--ink3);border-radius:3px;overflow:hidden}
+#auto-speak-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--lime));border-radius:3px;width:0%;transition:width .2s}
+
+/* Confidence bottom bar */
+#live-conf-bar{position:absolute;bottom:0;left:0;right:0;height:3px;background:transparent;z-index:5}
+#live-conf-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--lime));width:0%;transition:width .1s;box-shadow:0 0 10px var(--lime)}
+
+/* Finger legend — top left */
+#finger-legend{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:2px;background:rgba(0,0,0,.68);backdrop-filter:blur(10px);border:1px solid var(--border);padding:5px 8px;border-radius:8px;z-index:10}
+.leg-row{display:flex;align-items:center;gap:5px;font-family:'Space Mono',monospace;font-size:7px;letter-spacing:.5px;color:var(--muted)}
+.leg-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+
+/* Hold ring */
+#hold-ring{position:absolute;bottom:50px;left:50%;transform:translateX(-50%);width:70px;height:70px;opacity:0;transition:opacity .15s;z-index:10}
+#hold-ring svg{transform:rotate(-90deg)}
+#hold-arc{stroke-dasharray:201;stroke-dashoffset:201;transition:stroke-dashoffset .07s linear}
+#hold-letter-preview{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Space Mono',monospace;font-size:24px;font-weight:700;color:var(--lime)}
+
+/* Word match banner */
+#word-match-banner{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.9);backdrop-filter:blur(16px);border:2px solid var(--lime);border-radius:16px;padding:12px 24px;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;min-width:130px;z-index:20}
+#word-match-banner.show{opacity:1}
+#wm-word{font-family:'Space Mono',monospace;font-size:28px;font-weight:700;color:var(--lime);letter-spacing:2px}
+#wm-sub{font-family:'Space Mono',monospace;font-size:8px;color:var(--muted);margin-top:3px;letter-spacing:1px}
+
+/* Predictions ribbon */
+#predictions-ribbon{position:absolute;bottom:0;left:0;right:0;padding:6px 10px;display:flex;gap:4px;flex-wrap:wrap;background:linear-gradient(0deg,rgba(6,7,9,.95) 0%,transparent 100%);min-height:36px;align-items:flex-end;z-index:5}
+.pred-pill{background:rgba(0,0,0,.8);backdrop-filter:blur(8px);border:1px solid rgba(198,255,79,.25);color:var(--lime);font-family:'Space Mono',monospace;font-size:10px;padding:3px 10px;border-radius:20px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:4px}
+.pred-pill:hover{background:rgba(198,255,79,.12);border-color:rgba(198,255,79,.5)}
+.pred-pill .pill-conf{font-size:8px;color:var(--muted);margin-left:2px}
+.pred-pill.top{border-color:rgba(198,255,79,.6);box-shadow:0 0 8px rgba(198,255,79,.2)}
+
+/* ── RIGHT PANEL ── */
+#right-panel{display:flex;flex-direction:column;border-left:1px solid var(--border);overflow:hidden;min-height:0}
+
+/* Letter detect */
+#letter-section{padding:10px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0}
+#big-letter{font-size:72px;font-weight:800;line-height:1;color:var(--lime);text-shadow:0 0 28px rgba(198,255,79,.4);font-family:'Space Mono',monospace;min-width:72px;letter-spacing:-4px}
+#big-letter.flash{animation:letter-flash .35s ease-out}
+@keyframes letter-flash{0%{transform:scale(1.5);color:#fff;text-shadow:0 0 60px #fff}100%{transform:scale(1);color:var(--lime)}}
+.letter-meta{flex:1;min-width:0}
+.letter-label{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:3px}
+#conf-bar{height:4px;background:var(--ink3);border-radius:4px;overflow:hidden;margin-bottom:3px}
+#conf-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--lime));border-radius:4px;width:0%;transition:width .1s;box-shadow:0 0 6px var(--lime)}
+#conf-value{font-family:'Space Mono',monospace;font-size:9px;color:var(--muted)}
+#finger-badges{display:flex;gap:3px;margin-top:4px;flex-wrap:wrap}
+.fbadge{font-family:'Space Mono',monospace;font-size:7px;padding:2px 4px;border-radius:4px;border:1px solid transparent;opacity:.3;transition:all .15s;letter-spacing:.3px}
+.fbadge.up{opacity:1;font-weight:700}
+.fbadge.thumb{border-color:var(--f-thumb);color:var(--f-thumb)}.fbadge.thumb.up{background:rgba(255,107,107,.12)}
+.fbadge.index{border-color:var(--f-index);color:var(--f-index)}.fbadge.index.up{background:rgba(255,217,61,.1)}
+.fbadge.middle{border-color:var(--f-middle);color:var(--f-middle)}.fbadge.middle.up{background:rgba(107,203,119,.1)}
+.fbadge.ring{border-color:var(--f-ring);color:var(--f-ring)}.fbadge.ring.up{background:rgba(78,205,196,.1)}
+.fbadge.pinky{border-color:var(--f-pinky);color:var(--f-pinky)}.fbadge.pinky.up{background:rgba(192,132,252,.1)}
+
+/* Sentence section */
+#sentence-section{flex:1;padding:8px 12px;display:flex;flex-direction:column;gap:6px;overflow:hidden;min-height:0}
+.section-label{font-family:'Space Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;flex-shrink:0}
+#sentence-box{background:var(--ink2);border:1px solid var(--border);border-radius:var(--radius);padding:9px;min-height:52px;max-height:84px;overflow-y:auto;font-size:14px;font-weight:600;line-height:1.6;word-break:break-word;flex-shrink:0;transition:border-color .2s}
+#sentence-box.speaking{border-color:rgba(198,255,79,.4);box-shadow:0 0 14px rgba(198,255,79,.07)}
+.word-done{color:var(--text)}
+.word-space{display:inline-block;width:.28em}
+.word-current{color:var(--lime);background:rgba(198,255,79,.07);border-radius:4px;padding:0 3px;border-bottom:2px solid rgba(198,255,79,.5)}
+.cursor{display:inline-block;width:2px;height:15px;background:var(--lime);animation:blink 1s infinite;vertical-align:middle;margin-left:1px}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* Match log */
+#match-log{background:var(--ink2);border:1px solid var(--border);border-radius:var(--radius);overflow-y:auto;flex-shrink:0;max-height:64px}
+#match-log-inner{padding:5px 9px;display:flex;flex-wrap:wrap;gap:3px}
+.matched-word{display:inline-flex;align-items:center;gap:3px;background:rgba(198,255,79,.07);border:1px solid rgba(198,255,79,.2);border-radius:20px;padding:2px 8px;font-family:'Space Mono',monospace;font-size:10px;color:var(--lime);animation:word-pop .3s ease-out}
+@keyframes word-pop{0%{transform:scale(.8);opacity:0}100%{transform:scale(1);opacity:1}}
+.matched-word .speak-icon{cursor:pointer;opacity:.5;transition:opacity .15s;font-size:10px}
+.matched-word .speak-icon:hover{opacity:1}
+
+/* TTS wave */
+#tts-status{display:flex;align-items:center;gap:5px;font-family:'Space Mono',monospace;font-size:8px;color:var(--muted);flex-shrink:0;min-height:11px}
+#tts-wave{display:none;align-items:center;gap:2px}
+#tts-wave.active{display:flex}
+#tts-wave span{display:inline-block;width:3px;background:var(--lime);border-radius:2px;animation:tts-bar .6s ease-in-out infinite}
+#tts-wave span:nth-child(1){height:5px}#tts-wave span:nth-child(2){height:11px;animation-delay:.1s}
+#tts-wave span:nth-child(3){height:7px;animation-delay:.2s}#tts-wave span:nth-child(4){height:13px;animation-delay:.3s}
+#tts-wave span:nth-child(5){height:5px;animation-delay:.4s}
+@keyframes tts-bar{0%,100%{transform:scaleY(.4);opacity:.5}50%{transform:scaleY(1.3);opacity:1}}
+
+/* AI section */
+#ai-section{background:var(--glass);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;flex:1;display:flex;flex-direction:column;min-height:0}
+.ai-header{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;border-bottom:1px solid var(--border);background:rgba(0,229,255,.025);flex-shrink:0}
+.ai-badge{display:flex;align-items:center;gap:5px;font-family:'Space Mono',monospace;font-size:8px;letter-spacing:1px;color:var(--cyan)}
+.ai-dot{width:5px;height:5px;background:var(--cyan);border-radius:50%;box-shadow:0 0 6px var(--cyan)}
+#ai-ask-btn{background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.2);color:var(--cyan);font-family:'Space Mono',monospace;font-size:9px;padding:3px 8px;border-radius:5px;cursor:pointer;transition:all .2s}
+#ai-ask-btn:hover:not(:disabled){background:rgba(0,229,255,.14)}
+#ai-ask-btn:disabled{opacity:.4;cursor:default}
+#ai-output{padding:8px 10px;font-size:11px;color:var(--text);line-height:1.6;overflow-y:auto;flex:1}
+.typing-dots span{display:inline-block;width:4px;height:4px;background:var(--cyan);border-radius:50%;animation:dot-bounce 1.4s infinite}
+.typing-dots span:nth-child(2){animation-delay:.2s}.typing-dots span:nth-child(3){animation-delay:.4s}
+@keyframes dot-bounce{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-5px);opacity:1}}
+.ai-result{animation:fade-in .4s ease-out;margin-bottom:6px}
+@keyframes fade-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.ai-tag{display:inline-block;font-family:'Space Mono',monospace;font-size:8px;letter-spacing:1px;color:var(--cyan);background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.15);padding:2px 5px;border-radius:3px;margin-bottom:3px}
+.suggestion-pills{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.pill{background:rgba(198,255,79,.06);border:1px solid rgba(198,255,79,.15);color:var(--lime);font-family:'Space Mono',monospace;font-size:9px;padding:3px 8px;border-radius:20px;cursor:pointer;transition:all .2s}
+.pill:hover{background:rgba(198,255,79,.14)}
+
+/* Controls */
+#controls{padding:7px 10px;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:4px;flex-shrink:0}
+.ctrl-btn{padding:8px 4px;border-radius:7px;border:1px solid var(--border);background:var(--ink2);color:var(--text);font-family:'Space Mono',monospace;font-size:9px;cursor:pointer;transition:all .2s;letter-spacing:.3px}
+.ctrl-btn:hover{background:var(--ink3)}
+.ctrl-btn.primary{background:var(--lime);color:var(--ink);border-color:var(--lime);font-weight:700}
+.ctrl-btn.primary:hover{background:#d4ff70}
+.ctrl-btn.speaking{background:rgba(198,255,79,.12);border-color:var(--lime);color:var(--lime);animation:speak-pulse 1s ease-in-out infinite}
+@keyframes speak-pulse{0%,100%{box-shadow:0 0 0 0 rgba(198,255,79,.3)}50%{box-shadow:0 0 0 4px rgba(198,255,79,0)}}
+
+/* ── TUTORIAL VIEW ── */
+#tutorial-view{display:none;flex-direction:column;height:100%;overflow:hidden;position:relative}
+#tutorial-view.active{display:flex}
+#interpreter-view.hidden{display:none}
+
+/* ── PRACTICE OVERLAY ── */
+#practice-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);backdrop-filter:blur(16px);z-index:1000;align-items:center;justify-content:center;flex-direction:column;gap:20px}
+#practice-overlay.show{display:flex}
+#practice-target-letter{font-size:120px;font-weight:800;font-family:'Space Mono',monospace;color:var(--lime);text-shadow:0 0 60px rgba(198,255,79,.5);line-height:1}
+#practice-instruction{font-family:'Space Mono',monospace;font-size:12px;color:var(--muted);letter-spacing:2px}
+#practice-detected{font-size:60px;font-weight:800;font-family:'Space Mono',monospace;color:var(--muted);transition:color .2s}
+#practice-detected.match{color:var(--lime);text-shadow:0 0 40px rgba(198,255,79,.5)}
+#practice-result{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:1px}
+#practice-close{position:absolute;top:18px;right:18px;background:var(--glass);border:1px solid var(--border);color:var(--muted);font-family:'Space Mono',monospace;font-size:9px;padding:6px 12px;border-radius:6px;cursor:pointer}
+#practice-progress{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;justify-content:center;max-width:320px}
+.prog-dot{width:8px;height:8px;border-radius:50%;background:var(--ink3);transition:all .3s}
+.prog-dot.done{background:var(--lime)}
+.prog-dot.current{background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+
+/* Toast */
+#toast{position:fixed;top:52px;left:50%;transform:translateX(-50%) translateY(-14px);background:var(--lime);color:var(--ink);font-family:'Space Mono',monospace;font-weight:700;font-size:11px;padding:5px 14px;border-radius:28px;opacity:0;transition:all .22s;z-index:10001;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.error{background:var(--rose);color:#fff}
+#toast.info{background:var(--cyan);color:var(--ink)}
+#toast.success{background:var(--lime);color:var(--ink)}
+
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--ink3);border-radius:4px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    SignAI
+    <span class="logo-version">v5</span>
+  </div>
+
+  <div class="header-center">
+    <button class="tab-btn active" id="tab-interpret" onclick="switchTab('interpret')">🤟 INTERPRET</button>
+    <button class="tab-btn" id="tab-learn" onclick="switchTab('learn')">📚 LEARN</button>
+
+    <!-- ISL / ASL Mode Toggle -->
+    <div class="mode-switch">
+      <span class="mode-switch-label">MODE</span>
+      <div class="mode-pills">
+        <button class="mode-pill active-asl" id="pill-asl" onclick="setMode('ASL')">ASL</button>
+        <button class="mode-pill" id="pill-isl" onclick="setMode('ISL')">ISL</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="header-right">
+    <button id="auto-speak-btn" class="hdr-btn on" onclick="toggleAutoSpeak()" title="Auto-speak words">🔊 AUTO</button>
+    <button class="hdr-btn" id="cam-toggle">CAM ON</button>
+    <button class="hdr-btn" onclick="toggleLandmarkLabels()" id="label-toggle">LABELS</button>
+  </div>
+</header>
+
+<div id="main">
+
+  <!-- ══ INTERPRETER VIEW ══ -->
+  <div id="interpreter-view">
+    <div id="cam-panel">
+      <div id="videoWrap">
+        <video id="video" autoplay playsinline muted></video>
+        <canvas id="landmark-canvas"></canvas>
+        <div class="hud-corner tl"></div><div class="hud-corner tr"></div>
+        <div class="hud-corner bl"></div><div class="hud-corner br"></div>
+        <div id="scan-line"></div>
+
+        <!-- Finger legend top-left -->
+        <div id="finger-legend">
+          <div class="leg-row"><div class="leg-dot" style="background:var(--f-thumb)"></div>THUMB</div>
+          <div class="leg-row"><div class="leg-dot" style="background:var(--f-index)"></div>INDEX</div>
+          <div class="leg-row"><div class="leg-dot" style="background:var(--f-middle)"></div>MIDDLE</div>
+          <div class="leg-row"><div class="leg-dot" style="background:var(--f-ring)"></div>RING</div>
+          <div class="leg-row"><div class="leg-dot" style="background:var(--f-pinky)"></div>PINKY</div>
+        </div>
+
+        <!-- Status centered top -->
+        <div id="cam-status">NO HAND DETECTED</div>
+
+        <!-- Word confidence bar top, left of mode badge -->
+        <div id="auto-speak-ring">
+          🔊 WORD CONFIDENCE
+          <div id="auto-speak-bar"><div id="auto-speak-fill"></div></div>
+        </div>
+
+        <!-- Mode badge top-right -->
+        <div id="cam-mode-badge" class="asl">ASL</div>
+
+        <!-- Hold ring bottom-center -->
+        <div id="hold-ring">
+          <svg width="70" height="70" viewBox="0 0 70 70">
+            <circle cx="35" cy="35" r="32" fill="none" stroke="rgba(198,255,79,0.1)" stroke-width="4"/>
+            <circle id="hold-arc" cx="35" cy="35" r="32" fill="none" stroke="#c6ff4f" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+          <div id="hold-letter-preview"></div>
+        </div>
+
+        <div id="word-match-banner">
+          <div id="wm-word"></div>
+          <div id="wm-sub">WORD MATCHED</div>
+        </div>
+
+        <div id="live-conf-bar"><div id="live-conf-fill"></div></div>
+        <div id="predictions-ribbon"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TUTORIAL VIEW (iframe) ══ -->
+  <div id="tutorial-view">
+    <iframe id="learn-frame" src="learning.html" style="width:100%;height:100%;border:none;display:block"></iframe>
+  </div>
+
+  <!-- ══ RIGHT PANEL ══ -->
+  <div id="right-panel">
+    <div id="letter-section">
+      <div id="big-letter">—</div>
+      <div class="letter-meta">
+        <div class="letter-label">Detected Sign</div>
+        <div id="conf-bar"><div id="conf-fill"></div></div>
+        <div id="conf-value">Confidence: 0%</div>
+        <div id="finger-badges">
+          <span class="fbadge thumb" id="fb-thumb">THB</span>
+          <span class="fbadge index" id="fb-index">IDX</span>
+          <span class="fbadge middle" id="fb-middle">MID</span>
+          <span class="fbadge ring" id="fb-ring">RNG</span>
+          <span class="fbadge pinky" id="fb-pinky">PKY</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="sentence-section">
+      <div class="section-label">Live Sentence</div>
+      <div id="sentence-box"><span id="sentence-render"></span><span class="cursor"></span></div>
+
+      <div class="section-label" style="margin-top:1px">Matched Words</div>
+      <div id="match-log"><div id="match-log-inner"><span style="font-family:'Space Mono',monospace;font-size:9px;color:var(--muted)">Words appear here…</span></div></div>
+
+      <div id="tts-status">
+        <div id="tts-wave"><span></span><span></span><span></span><span></span><span></span></div>
+        <span id="tts-label"></span>
+      </div>
+
+      <div id="ai-section">
+        <div class="ai-header">
+          <div class="ai-badge"><div class="ai-dot"></div>CLAUDE AI</div>
+          <button id="ai-ask-btn" onclick="runAI()">✦ ANALYZE</button>
+        </div>
+        <div id="ai-output">
+          <div style="color:var(--muted);font-family:'Space Mono',monospace;font-size:9px;line-height:1.9">
+            Sign letters to build words.<br>
+            Words auto-speak when matched.<br>
+            Click ANALYZE for AI correction.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="controls">
+      <button class="ctrl-btn primary" id="speak-btn" onclick="doSpeak()">▶ SPEAK</button>
+      <button class="ctrl-btn" onclick="doBackspace()">⌫ BACK</button>
+      <button class="ctrl-btn" onclick="doSpace()">SPACE</button>
+      <button class="ctrl-btn" onclick="doClear()">CLEAR</button>
+    </div>
+  </div>
+</div>
+
+<!-- Practice overlay -->
+<div id="practice-overlay">
+  <button id="practice-close" onclick="closePractice()">✕ CLOSE</button>
+  <div id="practice-target-letter">A</div>
+  <div id="practice-instruction">SIGN THIS LETTER</div>
+  <div id="practice-detected">—</div>
+  <div id="practice-result">Waiting for your sign…</div>
+  <div id="practice-progress"></div>
+</div>
+
+<div id="toast"></div>
+
+<!-- ═══════════════════════════════════════════
+     SIGN LANGUAGE MODE CONTROLLER
+═══════════════════════════════════════════ -->
+<script>
+'use strict';
+
+let currentSignMode = 'ASL';  // 'ASL' or 'ISL'
+
+function setMode(mode) {
+  currentSignMode = mode;
+
+  // Pills
+  document.getElementById('pill-asl').className = 'mode-pill' + (mode === 'ASL' ? ' active-asl' : '');
+  document.getElementById('pill-isl').className = 'mode-pill' + (mode === 'ISL' ? ' active-isl' : '');
+
+  // Camera badge
+  const badge = document.getElementById('cam-mode-badge');
+  badge.textContent = mode;
+  badge.className = 'asl';
+  if (mode === 'ISL') badge.className = 'isl';
+
+  // Update learn tab button label
+  document.getElementById('tab-learn').textContent = mode === 'ISL' ? '📚 LEARN ISL' : '📚 LEARN ASL';
+
+  // Notify iframe
+  const frame = document.getElementById('learn-frame');
+  if (frame && frame.contentWindow) {
+    try { frame.contentWindow.postMessage({ type: 'setMode', mode }, '*'); } catch(e) {}
+  }
+
+  showToast('Mode: ' + mode, 'info');
+}
+
+window.getCurrentSignMode = () => currentSignMode;
+</script>
+
+<!-- ═══════════════════════════════════════════
+     WORD DATASET + TRIE ENGINE
+═══════════════════════════════════════════ -->
+<script>
+'use strict';
+
+const WORD_DATASET = [
+  // Greetings
+  "hello","hi","hey","bye","goodbye","welcome","greet","wave","howdy","hiya",
+  // Basics
+  "yes","no","please","thanks","thank","you","ok","okay","sure","alright","fine","good","bad",
+  "great","nice","well","best","worst","help","want","need","like","love","hate","hope","wish",
+  // Common verbs
+  "have","has","had","do","does","did","go","come","stop","start","begin","end","finish",
+  "open","close","see","look","hear","listen","speak","say","tell","ask","answer","call",
+  "find","lose","learn","teach","read","write","type","send","get","give","take","bring",
+  "show","hide","know","think","feel","try","wait","work","play","eat","drink","run","walk",
+  "jump","sit","stand","sleep","wake","make","create","build","break","fix","use","save",
+  "check","receive","buy","sell","pay","cost","spend","earn","share","join",
+  "meet","leave","stay","move","turn","push","pull","hold","drop","pick","put","set","keep",
+  "let","mean","seem","appear","become","grow","change","happen","matter","remember",
+  "forget","believe","trust","doubt","agree","disagree","allow","prevent","protect","support",
+  // People / relationships
+  "me","my","mine","i","we","us","our","your","he","she","they","it","its","his","her",
+  "friend","family","mom","dad","mother","father","sister","brother","child","baby","man","woman",
+  "person","people","team","group","everyone","someone","anyone","nobody","teacher","student",
+  "doctor","nurse","police","worker","boss","partner","neighbor","stranger","kid","adult",
+  // Time
+  "now","then","today","tomorrow","yesterday","morning","afternoon","evening","night","day",
+  "week","month","year","hour","minute","second","time","date","soon","later","always","never",
+  "sometimes","often","early","late","again","before","after","during","since","until","past",
+  "future","present","moment","instant","long","short","quick","fast","slow",
+  // Places
+  "home","house","room","door","window","kitchen","bathroom","school","office","hospital",
+  "store","shop","park","road","street","city","town","country","world","place","area","here",
+  "there","inside","outside","near","far","left","right","up","down","north","south","east","west",
+  // Things
+  "book","phone","computer","car","food","water","money","work","job","life","hand","eye",
+  "head","heart","mind","body","voice","name","word","letter","number","color","light","dark",
+  "table","chair","bed","bag","key","card","box","ball","cup","glass","plate","pen","paper",
+  "screen","button","wall","floor","ceiling","tree","flower","sky","sun","moon","star",
+  // Emotions / states
+  "happy","sad","angry","scared","surprised","tired","sick","hungry","thirsty","hot","cold",
+  "warm","cool","big","small","new","old","young","tall","short","wide","thin","heavy",
+  "hard","soft","loud","quiet","clean","dirty","safe","dangerous","easy","simple","complex",
+  "right","wrong","true","false","real","fake","full","empty","open","closed",
+  // Questions
+  "what","why","how","when","where","who","which","whose","whether","if","then","else",
+  // Connectors
+  "and","but","or","so","yet","nor","for","because","although","though","while","since",
+  "unless","until","that","this","these","those","both","either","neither",
+  "not","very","too","also","just","still","even","only","most","more","less","much","many",
+  "few","some","any","all","each","every","other","another","same","different",
+  // Numbers
+  "one","two","three","four","five","six","seven","eight","nine","ten","first","last","next",
+  "half","quarter","double","triple","once","twice","enough","plenty","lot","little","bit",
+  // Health
+  "pain","hurt","medicine","pill","emergency",
+  // Common phrases
+  "sorry","excuse","pardon","care","morning","night","take","see",
+  // Technology
+  "app","web","site","link","file","data","code","program","system","network","internet","wifi",
+  "device","camera","photo","video","music","audio","chat","message",
+  // Colors
+  "red","blue","green","yellow","orange","purple","pink","black","white","gray","brown",
+  // Food
+  "drink","coffee","tea","juice","milk","bread","rice","pasta","meat",
+  "fish","chicken","salad","fruit","apple","banana","pizza","cake","soup","sandwich",
+  // Travel
+  "travel","trip","visit","fly","drive","ride","bus","train","plane","hotel","stay",
+  "ticket","map","direction","distance","arrive","depart",
+  // ISL-specific words
+  "namaste","namaskar","paani","khaana","ghar","madad","dard","theek","nahi","haan",
+  "kya","kaise","main","tum","aap","mujhe","chahiye","ambulance","bhaiya","didi",
+  "bilkul","shukriya","maafi","samajh","boliye","suniye","dekho","jaldi","dhire",
+  "bahut","thoda","zyada","accha","sunna","dekhna","bolna","padhna","likhna",
+  "khana","peena","jaana","aana","rona","hasna","kaam","ghar","bazaar","mandir",
+  "insaan","baccha","bhai","bahen","maa","baap","beta","beti","dost","pyaar"
+];
+
+class Trie {
+  constructor() { this.root = {}; }
+  insert(word) {
+    let node = this.root;
+    for (const ch of word.toLowerCase()) {
+      if (!node[ch]) node[ch] = {};
+      node = node[ch];
+    }
+    node._ = word;
+  }
+  search(prefix, maxResults = 8) {
+    let node = this.root;
+    for (const ch of prefix.toLowerCase()) {
+      if (!node[ch]) return [];
+      node = node[ch];
+    }
+    const results = [];
+    const dfs = (n) => {
+      if (results.length >= maxResults) return;
+      if (n._) results.push(n._);
+      for (const k of Object.keys(n)) {
+        if (k !== '_') dfs(n[k]);
+        if (results.length >= maxResults) return;
+      }
+    };
+    dfs(node, 0);
+    return results;
+  }
+  has(word) {
+    let node = this.root;
+    for (const ch of word.toLowerCase()) {
+      if (!node[ch]) return false;
+      node = node[ch];
+    }
+    return !!node._;
+  }
+}
+
+const trie = new Trie();
+WORD_DATASET.forEach(w => trie.insert(w));
+const WORD_SET = new Set(WORD_DATASET.map(w => w.toLowerCase()));
+
+window.getSuggestions = (prefix) => trie.search(prefix, 8);
+window.isWord = (w) => WORD_SET.has(w.toLowerCase());
+</script>
+
+<!-- ═══════════════════════════════════════════
+     SENTENCE ENGINE
+═══════════════════════════════════════════ -->
+<script>
+'use strict';
+
+let _words = [];
+let _currentLetters = [];
+let matchLogWords = [];
+let autoSpeakEnabled = true;
+let autoSpeakCooldown = false;
+
+function getWordConfidence(letters) {
+  if (letters.length === 0) return 0;
+  const w = letters.join('').toLowerCase();
+  if (WORD_SET.has(w)) return 1.0;
+  const sug = trie.search(w, 1);
+  if (sug.length === 0) return 0;
+  return Math.min(1, w.length / sug[0].length);
+}
+
+function updateAutoSpeakBar() {
+  const conf = getWordConfidence(_currentLetters);
+  document.getElementById('auto-speak-fill').style.width = (conf * 100) + '%';
+  const ring = document.getElementById('auto-speak-ring');
+  ring.classList.toggle('active', conf >= 0.95 && _currentLetters.length >= 2);
+}
+
+window.addLetterToSentence = (letter) => {
+  _currentLetters.push(letter.toUpperCase());
+  renderSentence();
+  updateAutoSpeakBar();
+  updateSuggestions();
+  if (!autoSpeakCooldown && autoSpeakEnabled) {
+    const w = _currentLetters.join('').toLowerCase();
+    if (w.length >= 2 && WORD_SET.has(w)) scheduleAutoSpeak(w);
+  }
+};
+
+let autoSpeakTimer = null;
+function scheduleAutoSpeak(word) {
+  clearTimeout(autoSpeakTimer);
+  autoSpeakTimer = setTimeout(() => {
+    const current = _currentLetters.join('').toLowerCase();
+    if (current === word && WORD_SET.has(current) && !autoSpeakCooldown) {
+      _words.push(word);
+      _currentLetters = [];
+      renderSentence();
+      updateSuggestions();
+      autoOutputWord(word);
+      autoSpeakCooldown = true;
+      setTimeout(() => { autoSpeakCooldown = false; }, 1200);
+    }
+  }, 900);
+}
+
+window.addSpaceToSentence = () => {
+  clearTimeout(autoSpeakTimer);
+  if (_currentLetters.length > 0) {
+    const w = _currentLetters.join('').toLowerCase();
+    _words.push(w);
+    _currentLetters = [];
+    renderSentence();
+    updateSuggestions();
+    updateAutoSpeakBar();
+    if (WORD_SET.has(w)) autoOutputWord(w);
+  }
+};
+
+window.getCurrentWord  = () => _currentLetters.join('');
+window.getCurrentSentence = () => {
+  let s = _words.join(' ');
+  if (_currentLetters.length) s += (s ? ' ' : '') + _currentLetters.join('');
+  return s;
+};
+
+window.clearSentence = () => {
+  clearTimeout(autoSpeakTimer);
+  _words = []; _currentLetters = [];
+  renderSentence(); updateSuggestions(); updateAutoSpeakBar(); resetAIPanel();
+  matchLogWords = [];
+  document.getElementById('match-log-inner').innerHTML =
+    '<span style="font-family:\'Space Mono\',monospace;font-size:9px;color:var(--muted)">Words appear here…</span>';
+  document.getElementById('predictions-ribbon').innerHTML = '';
+};
+
+window.backspace = () => {
+  clearTimeout(autoSpeakTimer);
+  if (_currentLetters.length > 0) _currentLetters.pop();
+  else if (_words.length > 0) _currentLetters = _words.pop().split('');
+  renderSentence(); updateSuggestions(); updateAutoSpeakBar();
+};
+
+function autoOutputWord(word) {
+  showWordMatchBanner(word);
+  addToMatchLog(word);
+  if (autoSpeakEnabled) speakWordOnly(word);
+  showToast('✓ ' + word.toUpperCase(), 'success');
+}
+
+function showWordMatchBanner(word) {
+  const banner = document.getElementById('word-match-banner');
+  document.getElementById('wm-word').textContent = word.toUpperCase();
+  banner.classList.add('show');
+  setTimeout(() => banner.classList.remove('show'), 1800);
+}
+
+function addToMatchLog(word) {
+  const inner = document.getElementById('match-log-inner');
+  if (matchLogWords.length === 0) inner.innerHTML = '';
+  matchLogWords.push(word);
+  const chip = document.createElement('div');
+  chip.className = 'matched-word';
+  chip.innerHTML = `${esc(word)} <span class="speak-icon" onclick="speakWordOnly('${word}')" title="Replay">🔊</span>`;
+  inner.appendChild(chip);
+  inner.parentElement.scrollTop = inner.parentElement.scrollHeight;
+}
+
+function speakWordOnly(word) {
+  if (!word) return;
+  speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(word);
+  utter.rate = 0.85; utter.pitch = 1.0; utter.volume = 1.0;
+  if (ttsVoice) utter.voice = ttsVoice;
+  setTimeout(() => { try { speechSynthesis.speak(utter); } catch(e) {} }, 40);
+}
+
+function renderSentence() {
+  const el = document.getElementById('sentence-render');
+  let html = '';
+  _words.forEach((w, i) => {
+    html += `<span class="word-done">${esc(w)}</span>`;
+    if (i < _words.length - 1 || _currentLetters.length > 0)
+      html += `<span class="word-space"> </span>`;
+  });
+  if (_currentLetters.length > 0)
+    html += `<span class="word-current">${esc(_currentLetters.join(''))}</span>`;
+  el.innerHTML = html;
+  document.getElementById('sentence-box').scrollTop = 9999;
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function updateSuggestions() {
+  const cw = window.getCurrentWord().toLowerCase();
+  if (cw.length < 2) { updatePredictions([]); return; }
+  updatePredictions(window.getSuggestions(cw), cw);
+}
+
+function updatePredictions(words, prefix) {
+  const ribbon = document.getElementById('predictions-ribbon');
+  ribbon.innerHTML = '';
+  if (!words || !words.length) return;
+  words.slice(0, 7).forEach((w, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'pred-pill' + (i === 0 ? ' top' : '');
+    const prefixLen = (prefix || '').length;
+    const matchPct = Math.round(prefixLen / w.length * 100);
+    btn.innerHTML = `<span>${esc(w)}</span><span class="pill-conf">${matchPct}%</span>`;
+    btn.onclick = () => {
+      clearTimeout(autoSpeakTimer);
+      _currentLetters = [];
+      _words.push(w);
+      renderSentence();
+      updateSuggestions();
+      updateAutoSpeakBar();
+      autoOutputWord(w);
+    };
+    ribbon.appendChild(btn);
+  });
+}
+</script>
+
+<!-- ═══════════════════════════════════════════
+     TTS + CONTROLS
+═══════════════════════════════════════════ -->
+<script>
+'use strict';
+let ttsVoice = null;
+let ttsSpeaking = false;
+
+function getVoices() {
+  return new Promise(resolve => {
+    const v = speechSynthesis.getVoices();
+    if (v.length) { resolve(v); return; }
+    const h = () => resolve(speechSynthesis.getVoices());
+    speechSynthesis.addEventListener('voiceschanged', h, { once: true });
+    setTimeout(() => { speechSynthesis.removeEventListener('voiceschanged', h); resolve(speechSynthesis.getVoices()); }, 2200);
+  });
+}
+
+async function initTTSVoice() {
+  const voices = await getVoices();
+  ttsVoice =
+    voices.find(v => /Google.*English.*US/i.test(v.name)) ||
+    voices.find(v => v.lang === 'en-US' && !v.localService) ||
+    voices.find(v => v.lang === 'en-US') ||
+    voices.find(v => v.lang.startsWith('en')) ||
+    voices[0] || null;
+}
+initTTSVoice();
+
+function setTTSState(speaking, label) {
+  ttsSpeaking = speaking;
+  document.getElementById('tts-wave').classList.toggle('active', speaking);
+  document.getElementById('tts-label').textContent = label || '';
+  const btn = document.getElementById('speak-btn');
+  btn.classList.toggle('speaking', speaking);
+  btn.textContent = speaking ? '⏹ STOP' : '▶ SPEAK';
+  document.getElementById('sentence-box').classList.toggle('speaking', speaking);
+}
+
+function doSpeak() {
+  if (ttsSpeaking) { speechSynthesis.cancel(); return; }
+  const text = window.getCurrentSentence().trim();
+  if (!text) { showToast('Nothing to speak', 'error'); return; }
+  speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.rate = 0.9; utter.pitch = 1.0; utter.volume = 1.0;
+  if (ttsVoice) utter.voice = ttsVoice;
+  utter.onstart = () => setTTSState(true, '"' + text.slice(0, 28) + (text.length > 28 ? '…' : '"'));
+  utter.onend = () => setTTSState(false, '');
+  utter.onerror = () => setTTSState(false, '');
+  setTimeout(() => { try { speechSynthesis.speak(utter); } catch(e) {} }, 60);
+}
+
+window.speakText = (text) => {
+  if (!text) return;
+  speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(String(text));
+  utter.rate = 0.9;
+  if (ttsVoice) utter.voice = ttsVoice;
+  utter.onstart = () => setTTSState(true, 'Speaking…');
+  utter.onend = utter.onerror = () => setTTSState(false, '');
+  setTimeout(() => { try { speechSynthesis.speak(utter); } catch(e) {} }, 60);
+};
+
+function doBackspace() { window.backspace(); }
+function doSpace()    { window.addSpaceToSentence(); }
+function doClear()    { if (ttsSpeaking) speechSynthesis.cancel(); window.clearSentence(); }
+
+function toggleAutoSpeak() {
+  autoSpeakEnabled = !autoSpeakEnabled;
+  const btn = document.getElementById('auto-speak-btn');
+  btn.classList.toggle('on', autoSpeakEnabled);
+  btn.textContent = autoSpeakEnabled ? '🔊 AUTO' : '🔇 MUTED';
+  showToast(autoSpeakEnabled ? 'Auto-speak ON' : 'Auto-speak OFF', 'info');
+}
+
+document.getElementById('cam-toggle').onclick = () => {
+  const vid = document.getElementById('video');
+  if (!vid.srcObject) return;
+  const track = vid.srcObject.getVideoTracks()[0];
+  if (!track) return;
+  track.enabled = !track.enabled;
+  document.getElementById('cam-toggle').textContent = track.enabled ? 'CAM ON' : 'CAM OFF';
+};
+
+let showLabels = false;
+function toggleLandmarkLabels() {
+  showLabels = !showLabels;
+  showToast(showLabels ? 'Labels ON' : 'Labels OFF', 'info');
+}
+
+let toastTimer = null;
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  clearTimeout(toastTimer);
+  t.textContent = msg;
+  t.className = 'show' + (type ? ' ' + type : '');
+  toastTimer = setTimeout(() => t.className = '', 2000);
+}
+
+function switchTab(tab) {
+  const isLearn = tab === 'learn';
+  document.getElementById('interpreter-view').classList.toggle('hidden', isLearn);
+  document.getElementById('tutorial-view').classList.toggle('active', isLearn);
+  document.getElementById('tab-interpret').classList.toggle('active', !isLearn);
+  document.getElementById('tab-learn').classList.toggle('active', isLearn);
+}
+</script>
+
+<!-- ═══════════════════════════════════════════
+     CLAUDE AI
+═══════════════════════════════════════════ -->
+<script>
+'use strict';
+async function runAI() {
+  const sentence = window.getCurrentSentence().trim();
+  const mode = window.getCurrentSignMode();
+  const btn = document.getElementById('ai-ask-btn');
+  const out = document.getElementById('ai-output');
+  if (!sentence) { out.innerHTML = '<div style="color:var(--muted);font-family:\'Space Mono\',monospace;font-size:9px;">Build a sentence first.</div>'; return; }
+  btn.disabled = true; btn.textContent = '…';
+  out.innerHTML = `<div style="display:flex;align-items:center;gap:8px;color:var(--muted);font-family:'Space Mono',monospace;font-size:9px;"><div class="typing-dots"><span></span><span></span><span></span></div>&nbsp;Analyzing…</div>`;
+  const prompt = `User communicates via ${mode} (${mode === 'ISL' ? 'Indian Sign Language' : 'American Sign Language'}) fingerspelling. They signed: "${sentence}"
+Fingerspelling is letter-by-letter and may have minor errors. Respond EXACTLY in this format:
+CORRECTED: <best interpretation>
+COMPLETIONS: <sentence 1> | <sentence 2> | <sentence 3>
+NEXT_WORDS: <word 1> | <word 2> | <word 3>
+SIGN_TIP: <one practical tip for signing these words better in ${mode}>`;
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 400, messages: [{ role: 'user', content: prompt }] })
+    });
+    const data = await res.json();
+    const text = (data.content || []).map(b => b.text || '').join('');
+    const corrected   = text.match(/CORRECTED:\s*(.+)/)?.[1]?.trim() || '';
+    const completions = text.match(/COMPLETIONS:\s*(.+)/)?.[1]?.split('|').map(s => s.trim()).filter(Boolean) || [];
+    const nextWords   = text.match(/NEXT_WORDS:\s*(.+)/)?.[1]?.split('|').map(s => s.trim()).filter(Boolean) || [];
+    const signTip     = text.match(/SIGN_TIP:\s*(.+)/)?.[1]?.trim() || '';
+    let html = '';
+    if (corrected) {
+      const safeC = corrected.replace(/'/g, "\\'");
+      html += `<div class="ai-result"><div class="ai-tag">CORRECTED</div>
+        <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px">${esc(corrected)}</div>
+        <button onclick="useSentence('${safeC}')" style="font-family:'Space Mono',monospace;font-size:8px;background:rgba(198,255,79,.07);border:1px solid rgba(198,255,79,.2);color:var(--lime);padding:2px 7px;border-radius:4px;cursor:pointer;margin-right:4px">USE</button>
+        <button onclick="window.speakText('${safeC}')" style="font-family:'Space Mono',monospace;font-size:8px;background:rgba(0,229,255,.06);border:1px solid rgba(0,229,255,.15);color:var(--cyan);padding:2px 7px;border-radius:4px;cursor:pointer">🔊 SPEAK</button>
+      </div>`;
+    }
+    if (completions.length) html += `<div class="ai-result"><div class="ai-tag">COMPLETIONS</div><div class="suggestion-pills">${completions.map(c => `<button class="pill" onclick="useSentence('${c.replace(/'/g,"\\'")}');speakText('${c.replace(/'/g,"\\'")}') ">${esc(c)}</button>`).join('')}</div></div>`;
+    if (nextWords.length) html += `<div class="ai-result"><div class="ai-tag">NEXT WORDS</div><div class="suggestion-pills">${nextWords.map(w => `<button class="pill" onclick="addWord('${w.replace(/'/g,"\\'")}');speakText('${w.replace(/'/g,"\\'")}') ">${esc(w)}</button>`).join('')}</div></div>`;
+    if (signTip) html += `<div class="ai-result"><div class="ai-tag">SIGN TIP</div><div style="font-family:'Space Mono',monospace;font-size:9px;color:var(--muted);line-height:1.7">${esc(signTip)}</div></div>`;
+    out.innerHTML = html || '<div style="color:var(--muted);font-size:9px">No output.</div>';
+  } catch(err) {
+    out.innerHTML = `<div style="color:var(--rose);font-family:'Space Mono',monospace;font-size:9px">AI error: ${esc(err.message)}</div>`;
+  }
+  btn.disabled = false; btn.textContent = '✦ ANALYZE';
+}
+
+window.useSentence = (s) => {
+  _words = s.trim().split(' ').filter(Boolean);
+  _currentLetters = [];
+  renderSentence();
+  showToast('Sentence updated');
+};
+window.addWord = (w) => {
+  if (_currentLetters.length) window.addSpaceToSentence();
+  _words.push(w.trim());
+  renderSentence();
+  autoOutputWord(w.trim());
+};
+
+function resetAIPanel() {
+  document.getElementById('ai-output').innerHTML =
+    '<div style="color:var(--muted);font-family:\'Space Mono\',monospace;font-size:9px;line-height:1.9">Sign or dictate to build a sentence.<br>Words auto-speak when matched.<br>Click ANALYZE for AI help.</div>';
+}
+</script>
+
+<!-- ═══════════════════════════════════════════
+     HOLD-TO-CONFIRM ENGINE
+═══════════════════════════════════════════ -->
+<script>
+'use strict';
+
+let candidateLetter = null, candidateSince = 0, isInCooldown = false, lastConfirmedAt = 0, nullSince = 0;
+const CONFIRM_HOLD = 1300, POST_COOL = 700, NULL_SPACE = 950;
+
+window.processPrediction = (letter, confidence) => {
+  const t = Date.now();
+  if (letter && confidence < 0.48) {
+    candidateLetter = null; candidateSince = 0; nullSince = 0;
+    setHoldProgress(0, null); return;
+  }
+  if (!letter) {
+    if (!nullSince) nullSince = t;
+    setHoldProgress(0, null);
+    if (t - nullSince >= NULL_SPACE && _currentLetters.length > 0) {
+      window.addSpaceToSentence();
+      nullSince = 0; isInCooldown = true;
+      setTimeout(() => isInCooldown = false, POST_COOL);
+    }
+    return;
+  }
+  nullSince = 0;
+  if (isInCooldown && t - lastConfirmedAt < POST_COOL) {
+    candidateLetter = null; candidateSince = 0; setHoldProgress(0, null); return;
+  }
+  if (candidateLetter !== letter) {
+    candidateLetter = letter; candidateSince = t; setHoldProgress(0, letter); return;
+  }
+  const held = t - candidateSince;
+  setHoldProgress(held / CONFIRM_HOLD, letter);
+  if (held >= CONFIRM_HOLD) {
+    lastConfirmedAt = t; isInCooldown = true;
+    setTimeout(() => isInCooldown = false, POST_COOL);
+    candidateLetter = null; candidateSince = 0; setHoldProgress(0, null);
+    window.addLetterToSentence(letter);
+    const el = document.getElementById('big-letter');
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+    setTimeout(() => el.classList.remove('flash'), 400);
+    showToast('+' + letter);
+    updateSuggestions();
+  }
+};
+
+function setHoldProgress(ratio, letter) {
+  const ring = document.getElementById('hold-ring');
+  const arc  = document.getElementById('hold-arc');
+  const prev = document.getElementById('hold-letter-preview');
+  if (ratio <= 0 || !letter) { ring.style.opacity = '0'; return; }
+  ring.style.opacity = '1';
+  prev.textContent = letter;
+  arc.style.strokeDashoffset = 201 * (1 - Math.min(ratio, 1));
+}
+
+window.displayLetter = (letter, confidence, fingerState) => {
+  document.getElementById('big-letter').textContent = letter || '—';
+  const pct = Math.round((confidence || 0) * 100);
+  document.getElementById('conf-fill').style.width = pct + '%';
+  document.getElementById('live-conf-fill').style.width = pct + '%';
+  document.getElementById('conf-value').textContent = 'Confidence: ' + pct + '%';
+  if (fingerState) {
+    ['thumb','index','middle','ring','pinky'].forEach(f => {
+      const el = document.getElementById('fb-' + f);
+      if (el) el.classList.toggle('up', !!fingerState[f]);
+    });
+  }
+};
+
+window.setHandStatus = (detected) => {
+  const s = document.getElementById('cam-status');
+  s.textContent = detected ? 'HAND DETECTED' : 'NO HAND DETECTED';
+  s.className = detected ? 'active' : '';
+  document.getElementById('scan-line').style.opacity = detected ? '1' : '0';
+};
+</script>
+
+<!-- ═══════════════════════════════════════════
+     MEDIAPIPE + ISL/ASL CLASSIFIER
+═══════════════════════════════════════════ -->
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+<script>
+'use strict';
+(async function () {
+  const video  = document.getElementById('video');
+  const canvas = document.getElementById('landmark-canvas');
+  const ctx    = canvas.getContext('2d');
+  let currentConf = 0, trail = [], pulse = 0;
+  const BUFFER = [], BUF_SIZE = 18;
+  let lastEmit = null, lastEmitTs = 0, lastFingerState = null;
+
+  const FINGER_COLORS = [
+    '#e8ecf5',
+    '#ff6b6b','#ff6b6b','#ff6b6b','#ff6b6b',
+    '#ffd93d','#ffd93d','#ffd93d','#ffd93d',
+    '#6bcb77','#6bcb77','#6bcb77','#6bcb77',
+    '#4ecdc4','#4ecdc4','#4ecdc4','#4ecdc4',
+    '#c084fc','#c084fc','#c084fc','#c084fc',
+  ];
+
+  const BONES = [
+    [0,1],[1,2],[2,3],[3,4],
+    [0,5],[5,6],[6,7],[7,8],
+    [5,9],[9,10],[10,11],[11,12],
+    [9,13],[13,14],[14,15],[15,16],
+    [13,17],[17,18],[18,19],[19,20],
+    [0,17],[0,9]
+  ];
+  const TIPS    = new Set([4,8,12,16,20]);
+  const KNUCKLES = new Set([1,5,9,13,17]);
+
+  function dist(a, b) {
+    return Math.sqrt((a.x-b.x)**2 + (a.y-b.y)**2 + (a.z-b.z)**2);
+  }
+
+  // ─── FEATURE EXTRACTION ───
+  function extractFeatures(lm) {
+    const palmLen = dist(lm[0], lm[9]);
+    const palmW   = Math.abs(lm[5].x - lm[17].x) + 0.001;
+    const EXT     = 0.035;
+
+    const thumbExt   = lm[4].y < lm[2].y - EXT;
+    const thumbSide  = lm[4].x > lm[3].x;
+    const thumbFront = lm[4].z < lm[3].z - 0.02;
+    const indexExt   = lm[8].y < lm[6].y - EXT;
+    const midExt     = lm[12].y < lm[10].y - EXT;
+    const ringExt    = lm[16].y < lm[14].y - EXT;
+    const pinkyExt   = lm[20].y < lm[18].y - EXT;
+
+    const imSpread        = Math.abs(lm[8].x - lm[12].x) / palmW;
+    const indexCrossMiddle = lm[8].x < lm[12].x;
+    const thumbIndexDist  = dist(lm[4], lm[8])  / (palmLen + 0.001);
+    const thumbMiddleDist = dist(lm[4], lm[12]) / (palmLen + 0.001);
+    const thumbRingDist   = dist(lm[4], lm[16]) / (palmLen + 0.001);
+    const thumbPinkyDist  = dist(lm[4], lm[20]) / (palmLen + 0.001);
+    const avgTipDist      = [8,12,16,20].map(i => dist(lm[4], lm[i])).reduce((a,b)=>a+b,0)/4/(palmLen+0.001);
+    const indexHooked     = lm[8].y > lm[6].y && lm[8].y < lm[5].y;
+    const thumbBetweenIM  = lm[4].y > lm[5].y && lm[4].x > lm[5].x && lm[4].x < lm[9].x;
+
+    return {
+      thumbExt, thumbSide, thumbFront, thumbBetweenIM,
+      indexExt, midExt, ringExt, pinkyExt,
+      imSpread, indexCrossMiddle,
+      thumbIndexDist, thumbMiddleDist, thumbRingDist, thumbPinkyDist,
+      avgTipDist, indexHooked, palmLen, palmW
+    };
+  }
+
+  // ─── ASL CLASSIFIER ───
+  function classifyASL(lm) {
+    const f = extractFeatures(lm);
+    const { thumbExt, thumbSide, thumbFront, thumbBetweenIM,
+            indexExt, midExt, ringExt, pinkyExt,
+            imSpread, indexCrossMiddle, thumbIndexDist, thumbMiddleDist,
+            thumbRingDist, thumbPinkyDist, avgTipDist, indexHooked } = f;
+
+    const mask = (thumbSide?16:0)+(indexExt?8:0)+(midExt?4:0)+(ringExt?2:0)+(pinkyExt?1:0);
+
+    if (pinkyExt && thumbSide && !indexExt && !midExt && !ringExt && thumbPinkyDist > 0.5) return 'Y';
+    if (!indexExt && thumbIndexDist < 0.28 && midExt && ringExt && pinkyExt) return 'F';
+    if (avgTipDist < 0.25 && !indexExt && !midExt && !ringExt && !pinkyExt) return 'O';
+    if (indexExt && !midExt && !ringExt && !pinkyExt && thumbMiddleDist < 0.3 && thumbRingDist < 0.35) return 'D';
+    if (indexExt && midExt && !ringExt && !pinkyExt && indexCrossMiddle && imSpread < 0.2) return 'R';
+    if (indexExt && midExt && !ringExt && !pinkyExt && thumbSide && thumbMiddleDist < 0.35 && !indexCrossMiddle && imSpread < 0.3) return 'K';
+    if (indexExt && midExt && !ringExt && !pinkyExt && imSpread > 0.32 && !indexCrossMiddle) return 'V';
+    if (indexExt && midExt && !ringExt && !pinkyExt && imSpread < 0.22 && !indexCrossMiddle) return 'U';
+    if (indexExt && midExt && ringExt && !pinkyExt && !thumbSide) return 'W';
+    if (indexExt && midExt && ringExt && pinkyExt) return 'B';
+    if (thumbSide && indexExt && !midExt && !ringExt && !pinkyExt && thumbIndexDist > 0.45) return 'L';
+    if (pinkyExt && !indexExt && !midExt && !ringExt) return 'I';
+    if (indexHooked && !midExt && !ringExt && !pinkyExt) return 'X';
+    if (!indexExt && !midExt && !ringExt && !pinkyExt && avgTipDist > 0.28 && avgTipDist < 0.75) return 'C';
+    if (!indexExt && !midExt && !ringExt && !pinkyExt && thumbBetweenIM) return 'T';
+    if (mask === 0 || mask === 16) {
+      if (thumbFront && thumbIndexDist < 0.35) return 'S';
+      return 'A';
+    }
+    switch (mask) {
+      case 8:  case 9:  return 'D';
+      case 1:           return 'I';
+      case 17:          return 'Y';
+      case 24: case 25: return 'L';
+      case 12:          return imSpread > 0.32 ? 'V' : 'U';
+      case 28: case 14: case 26: return 'W';
+      case 6:           return 'U';
+      case 10:          return indexCrossMiddle ? 'R' : 'K';
+      case 30: case 31: return 'B';
+      default:          return null;
+    }
+  }
+
+  // ─── ISL CLASSIFIER ───
+  // ISL fingerspelling differs notably in: A, B, D, E, G, J, M, N, S, T, Z
+  function classifyISL(lm) {
+    const f = extractFeatures(lm);
+    const { thumbExt, thumbSide, thumbFront, thumbBetweenIM,
+            indexExt, midExt, ringExt, pinkyExt,
+            imSpread, indexCrossMiddle, thumbIndexDist, thumbMiddleDist,
+            thumbRingDist, thumbPinkyDist, avgTipDist, indexHooked } = f;
+
+    const mask = (thumbSide?16:0)+(indexExt?8:0)+(midExt?4:0)+(ringExt?2:0)+(pinkyExt?1:0);
+
+    // ISL-specific letter shapes:
+    // A: thumb on side of fist (same as ASL)
+    // B: four fingers up, thumb bent across palm
+    // C: curved (same)
+    // D: index up, thumb-middle pinch (same)
+    // E: all fingers bent, tips touching base of palm
+    // F: index-thumb circle, others extended (same)
+    // G: index pointing forward/sideways, thumb parallel
+    // H: index+middle pointing forward side by side
+    // I: pinky up (same)
+    // J: pinky up + draw J motion (we detect static)
+    // K: V with thumb between
+    // L: L-shape (same)
+    // M: 3 fingers folded over thumb
+    // N: 2 fingers folded over thumb
+    // O: O-ring (same)
+    // P/Q: pointing down variants
+    // R: crossed fingers (same)
+    // S: fist, thumb over fingers
+    // T: thumb through index-middle
+    // U/V/W/X/Y: same as ASL
+
+    // ISL: Y = pinky + thumb extended (shaka)
+    if (pinkyExt && thumbSide && !indexExt && !midExt && !ringExt && thumbPinkyDist > 0.5) return 'Y';
+
+    // ISL: F = index-thumb pinch, others extended
+    if (!indexExt && thumbIndexDist < 0.28 && midExt && ringExt && pinkyExt) return 'F';
+
+    // ISL: O = all tips converge
+    if (avgTipDist < 0.25 && !indexExt && !midExt && !ringExt && !pinkyExt) return 'O';
+
+    // ISL: D = index up, thumb touches middle+ring
+    if (indexExt && !midExt && !ringExt && !pinkyExt && thumbMiddleDist < 0.3 && thumbRingDist < 0.35) return 'D';
+
+    // ISL: R = crossed index+middle
+    if (indexExt && midExt && !ringExt && !pinkyExt && indexCrossMiddle && imSpread < 0.2) return 'R';
+
+    // ISL: K = index+middle up, thumb between
+    if (indexExt && midExt && !ringExt && !pinkyExt && thumbSide && thumbMiddleDist < 0.35 && !indexCrossMiddle && imSpread < 0.3) return 'K';
+
+    // ISL: V = peace sign, spread
+    if (indexExt && midExt && !ringExt && !pinkyExt && imSpread > 0.32 && !indexCrossMiddle) return 'V';
+
+    // ISL: U = index+middle close together
+    if (indexExt && midExt && !ringExt && !pinkyExt && imSpread < 0.22 && !indexCrossMiddle) return 'U';
+
+    // ISL: W = three fingers up
+    if (indexExt && midExt && ringExt && !pinkyExt) return 'W';
+
+    // ISL: B = four fingers up (slightly different from ASL — more vertical)
+    if (indexExt && midExt && ringExt && pinkyExt) return 'B';
+
+    // ISL: L = L shape
+    if (thumbSide && indexExt && !midExt && !ringExt && !pinkyExt && thumbIndexDist > 0.45) return 'L';
+
+    // ISL: I = pinky only
+    if (pinkyExt && !indexExt && !midExt && !ringExt) return 'I';
+
+    // ISL: X = hooked index
+    if (indexHooked && !midExt && !ringExt && !pinkyExt) return 'X';
+
+    // ISL: C = curved
+    if (!indexExt && !midExt && !ringExt && !pinkyExt && avgTipDist > 0.28 && avgTipDist < 0.75) return 'C';
+
+    // ISL: T = thumb between fingers
+    if (!indexExt && !midExt && !ringExt && !pinkyExt && thumbBetweenIM) return 'T';
+
+    // ISL: S = closed fist, thumb front
+    // ISL: A = closed fist, thumb side
+    if (mask === 0 || mask === 16) {
+      if (thumbFront && thumbIndexDist < 0.35) return 'S';
+      return 'A';
+    }
+
+    switch (mask) {
+      case 8:  case 9:  return 'D';
+      case 1:           return 'I';
+      case 17:          return 'Y';
+      case 24: case 25: return 'L';
+      case 12:          return imSpread > 0.32 ? 'V' : 'U';
+      case 28: case 14: case 26: return 'W';
+      case 6:           return 'U';
+      case 10:          return indexCrossMiddle ? 'R' : 'K';
+      case 30: case 31: return 'B';
+      default:          return null;
+    }
+  }
+
+  function classify(lm) {
+    return window.getCurrentSignMode() === 'ISL' ? classifyISL(lm) : classifyASL(lm);
+  }
+
+  // ─── CONFIDENCE-WEIGHTED BUFFER ───
+  const letterScores = {};
+  const ALPHA = 0.28;
+
+  function pushBuffer(letter) {
+    for (const k in letterScores) letterScores[k] *= (1 - ALPHA);
+    if (letter) {
+      letterScores[letter] = (letterScores[letter] || 0) + ALPHA * 1.6;
+      letterScores[letter] = Math.min(letterScores[letter], 1);
+    }
+    BUFFER.push(letter);
+    if (BUFFER.length > BUF_SIZE) BUFFER.shift();
+
+    const counts = {};
+    BUFFER.forEach(l => { if (l) counts[l] = (counts[l] || 0) + 1; });
+    let top = null, max = 0;
+    for (const k in counts) { if (counts[k] > max) { max = counts[k]; top = k; } }
+    const bufConf = top ? max / BUF_SIZE : 0;
+
+    let finalLetter = null, finalConf = 0;
+    if (top && bufConf >= 0.42) {
+      finalLetter = top;
+      finalConf = Math.min(1, bufConf * 0.65 + (letterScores[top] || 0) * 0.55);
+    }
+
+    if (finalLetter && finalConf >= 0.48) {
+      window.onSignDetected(finalLetter, finalConf, lastFingerState);
+    } else {
+      const now = Date.now();
+      if (lastEmit !== null && now - lastEmitTs > 280) {
+        lastEmit = null; lastEmitTs = now;
+        window.onSignDetected(null, 0, lastFingerState);
+      }
+    }
+  }
+
+  window.onSignDetected = function (letter, confidence, fingerState) {
+    lastEmit = letter; lastEmitTs = Date.now(); currentConf = confidence || 0;
+    window.displayLetter(letter, confidence, fingerState);
+    window.setHandStatus(!!letter);
+    window.processPrediction(letter, confidence);
+    // Forward to learn iframe
+    const learnFrame = document.getElementById('learn-frame');
+    if (learnFrame && learnFrame.contentWindow && letter) {
+      try { learnFrame.contentWindow.postMessage({ type:'signDetected', letter, confidence }, '*'); } catch(e) {}
+    }
+    const cw = window.getCurrentWord();
+    if (cw.length >= 2) updateSuggestions();
+  };
+
+  // ─── DRAWING ───
+  // The video is CSS-mirrored (scaleX(-1)). The canvas is NOT CSS-mirrored.
+  // MediaPipe landmarks use x=0 (left of RAW frame) → x=1 (right of RAW frame).
+  // Since video is flipped by CSS, we must also flip x so landmarks match.
+  // toXY maps normalized [0,1] coords → canvas pixel coords, mirroring X.
+  function toXY(pt) {
+    return {
+      x: (1 - pt.x) * canvas.width,   // mirror X to match CSS-flipped video
+      y: pt.y * canvas.height
+    };
+  }
+
+  // Keep canvas resolution in sync with its actual display size.
+  // This is critical — if canvas.width != displayed width, everything shifts.
+  function syncCanvasSize() {
+    const rect = canvas.getBoundingClientRect();
+    if (canvas.width !== rect.width || canvas.height !== rect.height) {
+      canvas.width  = rect.width;
+      canvas.height = rect.height;
+    }
+  }
+
+  function drawSkeleton(lm) {
+    ctx.save();
+    BONES.forEach(([a, b]) => {
+      const A = toXY(lm[a]), B = toXY(lm[b]);
+      const col = FINGER_COLORS[a];
+      ctx.strokeStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 10;
+      ctx.lineWidth = (a === 0 && b === 17) ? 1.5 : 2.5;
+      ctx.globalAlpha = (a === 0 && b === 17) ? 0.4 : 0.85;
+      ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.stroke();
+    });
+    ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+    lm.forEach((pt, i) => {
+      const p = toXY(pt);
+      const col = FINGER_COLORS[i];
+      const isTip = TIPS.has(i);
+      const radius = isTip ? 8 : KNUCKLES.has(i) ? 5 : i === 0 ? 6 : 3.5;
+      ctx.shadowBlur = isTip ? 16 : 8; ctx.shadowColor = col;
+      ctx.beginPath(); ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+      ctx.fillStyle = col; ctx.fill();
+      if (isTip) {
+        ctx.shadowBlur = 0;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+        ctx.fillStyle = '#fff'; ctx.fill();
+      }
+      if (showLabels) {
+        ctx.shadowBlur = 0; ctx.font = 'bold 8px Space Mono, monospace';
+        ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(i), p.x, p.y - radius - 5);
+      }
+    });
+    ctx.restore();
+  }
+
+  function drawTrails() {
+    trail.forEach((fr, i) => {
+      if (!fr) return;
+      const tip = toXY(fr[8]);
+      const a = 0.22 * (1 - i / trail.length), r = 10 * (1 - i / trail.length);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = `rgba(198,255,79,${a})`;
+      ctx.beginPath(); ctx.arc(tip.x, tip.y, r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    });
+  }
+
+  function drawHalo(lm, conf) {
+    if (!conf || conf < 0.25) return;
+    const palm = toXY(lm[0]); pulse += 0.05;
+    const r = 65 * (0.4 + conf) + Math.sin(pulse) * 5;
+    ctx.save();
+    for (let i = 0; i < 4; i++) {
+      const a = 0.035 * (1 - i / 4) * conf;
+      ctx.beginPath(); ctx.arc(palm.x, palm.y, r * (1 - i * 0.1), 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(0,229,255,${a})`; ctx.lineWidth = 2; ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // ─── MEDIAPIPE INIT ───
+  if (!window.Hands) { console.error('[MP] Hands not loaded'); return; }
+
+  const hands = new Hands({ locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${f}` });
+  hands.setOptions({ maxNumHands: 1, modelComplexity: 1, minDetectionConfidence: 0.72, minTrackingConfidence: 0.65 });
+
+  hands.onResults(results => {
+    // Always sync canvas resolution to display size first
+    syncCanvasSize();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    if (!results.multiHandLandmarks || !results.multiHandLandmarks.length) {
+      trail.length = 0;
+      const now = Date.now();
+      if (lastEmit !== null && now - lastEmitTs > 280) {
+        lastEmit = null; lastEmitTs = now; window.onSignDetected(null, 0, null);
+      }
+      return;
+    }
+    const lm = results.multiHandLandmarks[0];
+    trail.unshift(lm); if (trail.length > 10) trail.pop();
+
+    try {
+      const f = extractFeatures(lm);
+      lastFingerState = {
+        thumb: f.thumbSide || f.thumbExt,
+        index: f.indexExt, middle: f.midExt,
+        ring:  f.ringExt,  pinky:  f.pinkyExt
+      };
+    } catch(e) { lastFingerState = null; }
+
+    drawTrails(); drawSkeleton(lm); drawHalo(lm, currentConf);
+    pushBuffer(classify(lm));
+  });
+
+  // ─── CAMERA ───
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' },
+      audio: false
+    });
+    video.srcObject = stream;
+    await video.play();
+
+    // Set canvas to match its displayed size (NOT the raw video resolution).
+    // Raw video may be 1280×720 but the canvas element displays at a smaller CSS size.
+    // Using CSS display size ensures toXY maps correctly.
+    syncCanvasSize();
+
+    // Also re-sync on window resize
+    window.addEventListener('resize', syncCanvasSize);
+
+    async function loop() {
+      try { await hands.send({ image: video }); } catch(e) {}
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  } catch (err) {
+    document.getElementById('cam-status').textContent = 'CAMERA DENIED';
+    console.error('[CAM]', err);
+  }
+})();
+</script>
+</body>
+</html>
