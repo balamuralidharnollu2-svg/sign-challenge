@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Learn ASL Alphabets</title>
+<style>
+  :root{
+    --bg:#0a0a0a;
+    --card:#1a1a1a;
+    --accent:#00ff88;
+    --muted:#9aa0a6;
+    --radius:12px;
+  }
+  html,body{height:100%;margin:0;background:var(--bg);color:#fff;font-family:Inter,Segoe UI,Helvetica,Arial; -webkit-font-smoothing:antialiased}
+  header{display:flex;align-items:center;gap:12px;padding:18px 24px;border-bottom:1px solid rgba(255,255,255,0.03)}
+  header h1{margin:0;font-size:18px;letter-spacing:0.4px}
+  .back{background:transparent;color:var(--accent);border:1px solid rgba(0,255,136,0.12);padding:8px 12px;border-radius:8px;text-decoration:none}
+  .container{padding:20px;max-width:1100px;margin:0 auto}
+  .search-row{display:flex;gap:12px;align-items:center;margin:12px 0}
+  .search{flex:1;background:#0f0f0f;border:1px solid rgba(0,255,136,0.12);padding:12px;border-radius:10px;color:#fff;outline:none}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px}
+  @media (max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
+  .card{background:var(--card);padding:16px;border-radius:12px;display:flex;flex-direction:column;gap:10px;min-height:120px;position:relative;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,0.5);transition:transform .18s,box-shadow .18s}
+  .card:hover{transform:translateY(-6px);box-shadow:0 12px 24px rgba(0,0,0,0.6)}
+  .letter{font-size:48px;font-weight:800}
+  .desc{color:var(--muted);font-size:13px}
+  .difficulty{position:absolute;top:12px;right:12px;padding:6px 8px;border-radius:8px;font-size:12px;font-weight:700}
+  .diff-easy{background:rgba(0,255,136,0.08);color:var(--accent);border:1px solid rgba(0,255,136,0.12)}
+  .diff-med{background:rgba(255,200,0,0.04);color:#ffd86b;border:1px solid rgba(255,200,0,0.08)}
+  .diff-hard{background:rgba(255,0,64,0.04);color:#ff7b94;border:1px solid rgba(255,0,64,0.08)}
+  .card-actions{display:flex;gap:8px;margin-top:auto}
+  .use-btn{background:transparent;border:1px solid rgba(0,255,136,0.14);padding:8px 10px;border-radius:8px;color:var(--accent);cursor:pointer}
+  .copy-note{font-size:12px;color:var(--muted)}
+  /* search highlight for matching letters */
+  .highlight{outline:2px solid rgba(0,255,136,0.08);box-shadow:0 0 12px rgba(0,255,136,0.06) inset}
+  /* confetti particle */
+  .confetti{position:fixed;pointer-events:none;z-index:9999}
+  /* small footer */
+  footer{padding:18px;text-align:center;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html" id="back-btn">← Back</a>
+  <h1>Learn ASL Alphabets</h1>
+</header>
+
+<main class="container">
+  <div class="search-row">
+    <input id="search" class="search" placeholder="Search letter or description (e.g. 'curved', 'pinky')" />
+    <div style="min-width:140px;color:var(--muted);font-size:13px">Tip: click a card → copies letter & adds to sentence</div>
+  </div>
+
+  <div id="letters-grid" class="grid" aria-live="polite"></div>
+
+  <footer>Dark theme • Neon accents • Built to integrate with the main app</footer>
+</main>
+
+<script>
+/* Data for 26 letters */
+const letters = [
+  {l:'A', d:'Fist with thumb on side', diff:'easy'},
+  {l:'B', d:'All four fingers up, thumb folded', diff:'easy'},
+  {l:'C', d:'Curved hand like letter C', diff:'easy'},
+  {l:'D', d:'Index up, others curved, thumb touches middle', diff:'medium'},
+  {l:'E', d:'All fingers bent, thumb tucked', diff:'medium'},
+  {l:'F', d:'Index and thumb make circle, others up', diff:'medium'},
+  {l:'G', d:'Index points sideways, thumb parallel', diff:'medium'},
+  {l:'H', d:'Index and middle point sideways together', diff:'medium'},
+  {l:'I', d:'Pinky finger only up', diff:'easy'},
+  {l:'J', d:'Pinky up, draw J motion', diff:'hard'},
+  {l:'K', d:'Index and middle up, thumb between them', diff:'medium'},
+  {l:'L', d:'Index up, thumb out (L shape)', diff:'easy'},
+  {l:'M', d:'Three fingers over thumb', diff:'medium'},
+  {l:'N', d:'Two fingers over thumb', diff:'medium'},
+  {l:'O', d:'All fingers curve to touch thumb (O shape)', diff:'easy'},
+  {l:'P', d:'Index points down, thumb out', diff:'hard'},
+  {l:'Q', d:'Index and thumb point down', diff:'hard'},
+  {l:'R', d:'Index and middle crossed', diff:'hard'},
+  {l:'S', d:'Fist with thumb over fingers', diff:'easy'},
+  {l:'T', d:'Thumb between index and middle', diff:'hard'},
+  {l:'U', d:'Index and middle up together', diff:'easy'},
+  {l:'V', d:'Index and middle up, spread apart', diff:'easy'},
+  {l:'W', d:'Index middle ring up, spread', diff:'medium'},
+  {l:'X', d:'Index finger hooked', diff:'hard'},
+  {l:'Y', d:'Thumb and pinky out', diff:'easy'},
+  {l:'Z', d:'Index finger draws Z in air', diff:'hard'},
+];
+
+const grid = document.getElementById('letters-grid');
+const search = document.getElementById('search');
+
+function difficultyClass(diff){
+  if(diff==='easy') return 'diff-easy';
+  if(diff==='medium') return 'diff-med';
+  return 'diff-hard';
+}
+
+/* build cards */
+function renderCards(list = letters){
+  grid.innerHTML = '';
+  list.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.setAttribute('data-letter', item.l);
+    card.innerHTML = `
+      <div class="difficulty ${difficultyClass(item.diff)}">${item.diff.toUpperCase()}</div>
+      <div class="letter" aria-hidden="true">${item.l}</div>
+      <div class="desc">${item.d}</div>
+      <div class="card-actions">
+        <button class="use-btn" data-letter="${item.l}" title="Copy & add '${item.l}'">Use '${item.l}'</button>
+        <div class="copy-note">Click to copy or add to sentence</div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+renderCards();
+
+/* search filter */
+search.addEventListener('input', (e)=>{
+  const q = e.target.value.trim().toLowerCase();
+  if(!q) return renderCards();
+  const filtered = letters.filter(it => {
+    return it.l.toLowerCase().includes(q) || it.d.toLowerCase().includes(q);
+  });
+  renderCards(filtered);
+});
+
+/* delegation: Use button -> copy letter to clipboard, call integration function if present, confetti */
+grid.addEventListener('click', async (ev) => {
+  const btn = ev.target.closest('button[data-letter]');
+  if(!btn) return;
+  const letter = btn.getAttribute('data-letter');
+  try {
+    await navigator.clipboard.writeText(letter);
+  } catch(e){ /* ignore */ }
+  // Call integration function if available:
+  if(window.addLetterToSentence && typeof window.addLetterToSentence === 'function'){
+    window.addLetterToSentence(letter);
+    if(window.updateSentence) window.updateSentence(window.getCurrentSentence ? window.getCurrentSentence() : letter);
+    // show updated suggestions if available:
+    const cw = (window.getCurrentWord && window.getCurrentWord()) || '';
+    if(cw.length && window.getSuggestions) window.showWordSuggestions(window.getSuggestions(cw));
+  }
+  launchConfettiAt(btn);
+});
+
+/* small confetti generator */
+function launchConfettiAt(el){
+  const rect = el.getBoundingClientRect();
+  for(let i=0;i<18;i++){
+    const p = document.createElement('div');
+    p.className = 'confetti';
+    p.style.left = (rect.left + rect.width/2 + (Math.random()-0.5)*80) + 'px';
+    p.style.top = (rect.top + rect.height/2 + (Math.random()-0.5)*20) + 'px';
+    p.style.width = p.style.height = (6 + Math.random()*8) + 'px';
+    p.style.background = ['#00ff88','#ffd86b','#ff7b94','#8be9ff'][Math.floor(Math.random()*4)];
+    p.style.opacity = '0.95';
+    p.style.borderRadius = '2px';
+    p.style.transform = 'translateY(0) rotate(0deg)';
+    p.style.transition = 'transform 900ms cubic-bezier(.2,.8,.2,1),opacity 900ms';
+    document.body.appendChild(p);
+    // launch
+    requestAnimationFrame(()=>{
+      p.style.transform = `translateY(${200 + Math.random()*120}px) rotate(${Math.random()*720}deg) translateX(${(Math.random()-0.5)*300}px)`;
+      p.style.opacity = '0';
+    });
+    setTimeout(()=>p.remove(), 1000 + Math.random()*600);
+  }
+}
+
+/* keyboard accessibility: press letter key to highlight / add */
+document.addEventListener('keydown', (e)=>{
+  const key = e.key.toUpperCase();
+  if(key.length===1 && /[A-Z]/.test(key)){
+    const node = grid.querySelector(`.card[data-letter="${key}"]`);
+    if(node){
+      node.classList.add('highlight');
+      setTimeout(()=>node.classList.remove('highlight'), 350);
+    }
+    // also add letter to sentence:
+    if(window.addLetterToSentence) {
+      window.addLetterToSentence(key);
+      if(window.updateSentence) window.updateSentence(window.getCurrentSentence ? window.getCurrentSentence() : key);
+    }
+  }
+});
+</script>
+</body>
+</html>
